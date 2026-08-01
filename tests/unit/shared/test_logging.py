@@ -85,6 +85,17 @@ class TestConsoleFormat:
         assert "veritas.test analysis finished" in line
         assert "findings=3" in line
 
+    def test_includes_the_traceback_for_exceptions(self, stream):
+        def explode() -> None:
+            raise ValueError("boom")
+
+        configure_logging(logging.INFO, "console", stream=stream)
+        try:
+            explode()
+        except ValueError:
+            get_logger("veritas.test").exception("failed")
+        assert "ValueError: boom" in stream.getvalue()
+
 
 class TestLogContext:
     def test_context_is_attached_to_records(self, stream):

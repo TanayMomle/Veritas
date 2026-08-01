@@ -70,6 +70,10 @@ class TestSemanticChange:
     def test_describe_handles_a_one_sided_change(self):
         assert change(ChangeKind.SYMBOL_REMOVED).describe() == "symbol_removed: mypkg.fetch"
 
+    def test_describe_handles_an_addition(self):
+        described = change(ChangeKind.PARAMETER_ADDED, target="retries", after="3").describe()
+        assert described == "parameter_added: mypkg.fetch.retries (3)"
+
 
 class TestChangeSet:
     def test_empty_set_is_falsey(self):

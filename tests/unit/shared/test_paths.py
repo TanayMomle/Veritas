@@ -65,6 +65,15 @@ class TestIsWithin:
         root.mkdir()
         assert not is_within(root, root / ".." / "escaped.txt")
 
+    def test_treats_an_unresolvable_path_as_outside(self, tmp_path: Path, monkeypatch):
+        # Resolution can fail on a malformed or too-deep path. Failing closed is
+        # the only safe answer for a containment check.
+        def explode(*_args: object, **_kwargs: object) -> Path:
+            raise OSError("cannot resolve")
+
+        monkeypatch.setattr(Path, "resolve", explode)
+        assert not is_within(tmp_path, tmp_path / "child")
+
 
 class TestRelativeToRoot:
     def test_returns_a_repository_relative_path(self, tmp_path: Path):

@@ -35,6 +35,10 @@ class TestParameter:
         with pytest.raises(DomainValidationError):
             make_parameter(name="not a name")
 
+    def test_position_must_not_be_negative(self):
+        with pytest.raises(DomainValidationError):
+            make_parameter(position=-1)
+
     @pytest.mark.parametrize(
         ("annotation", "default", "expected"),
         [
@@ -130,6 +134,9 @@ class TestSymbol:
         symbol = make_symbol("mypkg.DEFAULT_TIMEOUT", kind=SymbolKind.CONSTANT, value="30")
         assert symbol.render() == "mypkg.DEFAULT_TIMEOUT = 30"
 
+    def test_render_falls_back_to_the_qualified_name(self):
+        assert make_symbol("mypkg.client", kind=SymbolKind.MODULE).render() == "mypkg.client"
+
 
 class TestSymbolTable:
     def test_rejects_duplicate_qualified_names(self):
@@ -146,6 +153,19 @@ class TestSymbolTable:
         assert table.get("mypkg.client.Client.missing") is None
         assert "mypkg.client.Client.fetch" in table
         assert len(table) == 1
+
+    def test_resolves_a_fully_qualified_reference(self):
+        table = SymbolTable.build([make_symbol("mypkg.client.Client.fetch")])
+        resolved = table.resolve("mypkg.client.Client.fetch")
+        assert [symbol.qualified_name for symbol in resolved] == ["mypkg.client.Client.fetch"]
+
+    def test_an_exact_match_wins_over_a_suffix_match(self):
+        # `fetch` is both a module-level function and the suffix of a method.
+        # The exact name must not be reported as ambiguous.
+        table = SymbolTable.build(
+            [make_symbol("fetch", kind=SymbolKind.FUNCTION), make_symbol("mypkg.Client.fetch")]
+        )
+        assert [symbol.qualified_name for symbol in table.resolve("fetch")] == ["fetch"]
 
     def test_resolves_a_partial_reference_as_documentation_writes_it(self):
         table = SymbolTable.build([make_symbol("mypkg.client.Client.fetch")])

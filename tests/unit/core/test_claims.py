@@ -101,6 +101,9 @@ class TestClaimSemantics:
         )
         assert claim.describe() == "fetch(url)"
 
+    def test_describe_falls_back_to_the_subject(self):
+        assert make_claim(subject="mypkg.fetch").describe() == "mypkg.fetch"
+
     def test_describe_includes_the_target(self):
         claim = make_claim(
             kind=ClaimKind.DEFAULT_VALUE, subject="fetch", target="timeout", asserted_value="30"
