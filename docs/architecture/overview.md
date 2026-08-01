@@ -1,0 +1,132 @@
+# Architecture overview
+
+Veritas answers one question: **is this documentation still true?**
+
+Everything below exists to make that answer defensible — a citation with a file
+and a line, not a score.
+
+## Layers
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│  cli            api            (phase 4 / 5)                │  entry points
+├─────────────────────────────────────────────────────────────┤
+│  adapters       tree-sitter · GitHub · SQLite · LLM         │  infrastructure
+├─────────────────────────────────────────────────────────────┤
+│  analysis       code · docs · linking · verification · fix  │  the engine
+├─────────────────────────────────────────────────────────────┤
+│  core           models · ports                              │  domain
+├─────────────────────────────────────────────────────────────┤
+│  shared         config · logging · errors · text · paths    │  leaf kernel
+└─────────────────────────────────────────────────────────────┘
+```
+
+Dependencies point **downward only**:
+
+| Layer | May import |
+| --- | --- |
+| `shared` | nothing from `veritas` |
+| `core` | `shared` |
+| `analysis` | `shared`, `core` |
+| `adapters` | `shared`, `core`, `analysis` |
+| `cli`, `api` | everything below |
+
+This is enforced by [`tests/test_architecture.py`](../../tests/test_architecture.py),
+which parses every module and fails the build on a violation. Adding a layer
+means adding a line to the rule table — deliberately, so a new top-level package
+is a decision rather than an accident.
+
+Rationale: [ADR 0002](../adr/0002-hexagonal-architecture.md).
+
+## Pipeline
+
+```mermaid
+flowchart TD
+    SRC[SourceProvider<br/>files at a revision] --> PARSE
+    PARSE[LanguageAdapter<br/>tree-sitter] --> HEAD[SymbolTable at head]
+    PARSE --> BASE[SymbolTable at base]
+    HEAD --> DIFF[Semantic diff]
+    BASE --> DIFF
+    DIFF --> CHANGES[ChangeSet]
+
+    SRC --> DOCS[Documents]
+    DOCS --> EXTRACT[ClaimExtractor] --> CLAIMS[ClaimSet]
+
+    HEAD --> CTX[AnalysisContext]
+    CHANGES --> CTX
+    CLAIMS --> CTX
+
+    CTX --> VERIFY[ClaimVerifier rules]
+    VERIFY --> FINDINGS[Findings]
+    FINDINGS --> FIX[FixGenerator<br/>optional] --> REPORT[AnalysisReport]
+    FINDINGS --> REPORT
+    REPORT --> PUB[ReportPublisher]
+    REPORT --> STORE[ReportStore]
+```
+
+Stage by stage:
+
+1. **Read** — `SourceProvider` lists and reads files at a revision. A local
+   checkout, a GitHub App and an in-memory fixture all satisfy it identically.
+2. **Parse** — `LanguageAdapter` turns source into `Symbol`s. Parsers never
+   import or execute repository code; analysis runs against untrusted input.
+3. **Diff** — two `SymbolTable`s produce a `ChangeSet` of typed
+   `SemanticChange`s. Not a text diff: `PARAMETER_RENAMED` is a fact a rule can
+   match on, `@@ -88,7 +88,7 @@` is not.
+4. **Extract** — `ClaimExtractor` turns documentation into `Claim`s. Extractors
+   may be liberal and attach a confidence; they never decide truth.
+5. **Verify** — each `ClaimVerifier` is a pure function of `(claim, context)`.
+   It abstains unless it can cite the code. Ambiguity is always an abstention.
+6. **Remediate** — optional. Drafts replacement prose for an already-proven
+   break. It has no channel through which to alter a verdict.
+7. **Report** — one `AnalysisReport` is rendered by the CLI, serialised by the
+   API, and published to a pull request. None of them re-derive anything.
+
+## Why the seams are where they are
+
+**Extraction is separate from verification.** Reading prose is uncertain;
+deciding truth must not be. Splitting them lets extraction guess while
+verification stays conservative — the property [ADR 0001](../adr/0001-deterministic-verification.md)
+depends on.
+
+**Remediation is downstream of the verdict.** An LLM that decides whether
+documentation is wrong produces unfalsifiable claims. One that rewrites a
+sentence to match a signature already proven by the AST produces a diff a
+reviewer can check.
+
+**Publishing is separate from storage.** Their failure modes differ: a publish
+failure is user-visible and recoverable, a storage failure is operational.
+Fusing them would force every publisher to care about durability.
+
+**`SourceProvider` is read-only and has three methods.** A narrow port is cheap
+to implement and hard to abuse. Writing back to a repository is a different
+concern with a different risk profile, and it is not one Veritas has.
+
+## Invariants
+
+Enforced by construction, not by convention:
+
+| Invariant | Where |
+| --- | --- |
+| A `VERIFIED_BROKEN` finding must cite code | `Finding.__post_init__` |
+| Prose claims can never be `VERIFIED_BROKEN` | `Finding.__post_init__` |
+| Finding identity excludes line numbers | `Claim.identity` → `Finding.fingerprint` |
+| Repository paths cannot escape the repository | `shared.paths.normalize_repo_path` |
+| Timestamps are timezone-aware | `AnalysisReport.__post_init__` |
+| An ambiguous symbol reference yields every candidate, never a guess | `SymbolTable.resolve` |
+| Inner layers cannot import outer ones | `tests/test_architecture.py` |
+
+## Deliberate boundaries
+
+- **Python first, and deep.** A shallow adapter for five languages produces
+  shallow findings in all five. `LanguageAdapter` is the seam that makes the
+  sixth a contained change.
+- **SQLite, single writer.** Correct at the scale Veritas targets. WAL mode plus
+  one writer worker; a move to Postgres touches one adapter.
+- **No authentication, no multi-tenancy, no billing.** Out of scope for v1 and
+  deliberately absent rather than half-built.
+
+## Further reading
+
+- [Domain model](domain-model.md) — the vocabulary in detail
+- [Decision records](../adr/) — why each of these choices was made

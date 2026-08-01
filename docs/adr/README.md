@@ -1,0 +1,24 @@
+# Architecture Decision Records
+
+Each record captures one decision that was expensive to make and would be
+expensive to reverse: the context that forced it, the alternatives that were
+genuinely considered, and the consequences accepted in exchange.
+
+Records are immutable once accepted. A decision that changes gets a new record
+that supersedes the old one, so the reasoning behind the original choice stays
+readable.
+
+| ID | Decision | Status |
+| --- | --- | --- |
+| [0001](0001-deterministic-verification.md) | Verification is deterministic; embeddings and LLMs are assistants | Accepted |
+| [0002](0002-hexagonal-architecture.md) | Hexagonal core; GitHub is an adapter, and the CLI ships first | Accepted |
+| [0003](0003-optional-embeddings.md) | The core install has zero runtime dependencies | Accepted |
+
+## Writing a new record
+
+Copy the shape of an existing one. Sections: **Context** (the forces, including
+the option you did not take), **Decision** (what is now true), **Consequences**
+(good and bad, honestly), **Related**.
+
+A record that lists only benefits is not a decision record — it is marketing.
+State the cost.
