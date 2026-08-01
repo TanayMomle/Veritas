@@ -1,0 +1,16 @@
+# Normalise to LF in the repository and in the working tree. Development happens
+# on Windows, CI runs on Linux, and pre-commit's mixed-line-ending hook enforces
+# LF - without this, every checkout would fight the hook.
+* text=auto eol=lf
+
+# Binary formats must never be touched.
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.db binary
+
+# Keep generated lockfiles and fixtures out of language statistics and diffs.
+tests/fixtures/** linguist-vendored
