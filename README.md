@@ -105,6 +105,7 @@ which is what makes the golden-corpus test suite possible.
 Further reading: [architecture overview](docs/architecture/overview.md) ·
 [domain model](docs/architecture/domain-model.md) ·
 [code intelligence](docs/architecture/code-intelligence.md) ·
+[claim extraction](docs/architecture/claim-extraction.md) ·
 [decision records](docs/adr/)
 
 ## Installation
@@ -165,8 +166,8 @@ before the next begins.
 | --- | --- | --- |
 | 0 | Domain contracts, shared kernel, tooling | ✅ Complete |
 | 1 | Code intelligence — tree-sitter symbol table, semantic diff | ✅ Complete |
-| 2 | Claim extraction — Markdown and docstrings | Next |
-| 3 | Verification rule engine | Planned |
+| 2 | Claim extraction — Markdown and docstrings | ✅ Complete |
+| 3 | Verification rule engine | Next |
 | 4 | Persistence, API and **CLI** | Planned |
 | 5 | GitHub App — webhooks, check runs, review comments | Planned |
 | 6 | Dashboard | Planned |

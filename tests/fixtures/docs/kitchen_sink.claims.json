@@ -1,0 +1,648 @@
+[
+  {
+    "kind": "symbol_exists",
+    "subject": "widgets.client.Client",
+    "location": "README.md:14",
+    "raw_text": "from widgets.client import Client",
+    "asserted_value": null,
+    "asserted_signature": null,
+    "target": null,
+    "confidence": 1.0,
+    "rule": "markdown.fenced-import",
+    "evidence": [
+      "construct=fenced_code[python]",
+      "subject=import_target"
+    ]
+  },
+  {
+    "kind": "parameter_exists",
+    "subject": "Client",
+    "location": "README.md:16",
+    "raw_text": "retries=3",
+    "asserted_value": null,
+    "asserted_signature": null,
+    "target": "retries",
+    "confidence": 1.0,
+    "rule": "markdown.usage-keyword",
+    "evidence": [
+      "construct=fenced_code[python]",
+      "keyword=retries"
+    ]
+  },
+  {
+    "kind": "usage_example",
+    "subject": "Client",
+    "location": "README.md:16",
+    "raw_text": "Client(\"https://api.example.com\", retries=3)",
+    "asserted_value": null,
+    "asserted_signature": null,
+    "target": null,
+    "confidence": 1.0,
+    "rule": "markdown.usage-call",
+    "evidence": [
+      "construct=fenced_code[python]",
+      "shape=usage"
+    ]
+  },
+  {
+    "kind": "signature",
+    "subject": "Client.fetch",
+    "location": "README.md:17",
+    "raw_text": "client.fetch(url, timeout=30)",
+    "asserted_value": null,
+    "asserted_signature": {
+      "parameters": [
+        {
+          "name": "url",
+          "kind": "positional_or_keyword",
+          "position": 0,
+          "annotation": null,
+          "default": null
+        },
+        {
+          "name": "timeout",
+          "kind": "keyword_only",
+          "position": 1,
+          "annotation": null,
+          "default": "30"
+        }
+      ],
+      "return_annotation": null,
+      "is_async": false
+    },
+    "target": null,
+    "confidence": 1.0,
+    "rule": "markdown.interface-call",
+    "evidence": [
+      "construct=fenced_code[python]",
+      "shape=interface"
+    ]
+  },
+  {
+    "kind": "parameter_exists",
+    "subject": "Client.fetch",
+    "location": "README.md:18",
+    "raw_text": "verify=False",
+    "asserted_value": null,
+    "asserted_signature": null,
+    "target": "verify",
+    "confidence": 1.0,
+    "rule": "markdown.usage-keyword",
+    "evidence": [
+      "construct=fenced_code[python]",
+      "keyword=verify"
+    ]
+  },
+  {
+    "kind": "parameter_exists",
+    "subject": "Client.fetch",
+    "location": "README.md:18",
+    "raw_text": "retries=2",
+    "asserted_value": null,
+    "asserted_signature": null,
+    "target": "retries",
+    "confidence": 1.0,
+    "rule": "markdown.usage-keyword",
+    "evidence": [
+      "construct=fenced_code[python]",
+      "keyword=retries"
+    ]
+  },
+  {
+    "kind": "usage_example",
+    "subject": "Client.fetch",
+    "location": "README.md:18",
+    "raw_text": "client.fetch(\"https://api.example.com/things\", verify=False, retries=2)",
+    "asserted_value": null,
+    "asserted_signature": null,
+    "target": null,
+    "confidence": 1.0,
+    "rule": "markdown.usage-call",
+    "evidence": [
+      "construct=fenced_code[python]",
+      "shape=usage"
+    ]
+  },
+  {
+    "kind": "symbol_exists",
+    "subject": "Client.fetch",
+    "location": "README.md:22",
+    "raw_text": "Client.fetch",
+    "asserted_value": null,
+    "asserted_signature": null,
+    "target": null,
+    "confidence": 0.9,
+    "rule": "markdown.inline-symbol",
+    "evidence": [
+      "construct=inline_code",
+      "shape=dotted_name"
+    ]
+  },
+  {
+    "kind": "symbol_exists",
+    "subject": "close",
+    "location": "README.md:22",
+    "raw_text": "close()",
+    "asserted_value": null,
+    "asserted_signature": null,
+    "target": null,
+    "confidence": 0.9,
+    "rule": "markdown.inline-symbol",
+    "evidence": [
+      "construct=inline_code",
+      "shape=empty_call"
+    ]
+  },
+  {
+    "kind": "constant_value",
+    "subject": "Client.RETRIES",
+    "location": "README.md:24",
+    "raw_text": "The default `Client.RETRIES` is `3`",
+    "asserted_value": "3",
+    "asserted_signature": null,
+    "target": null,
+    "confidence": 0.75,
+    "rule": "markdown.prose-default",
+    "evidence": [
+      "construct=prose_sentence",
+      "operands=code_spans"
+    ]
+  },
+  {
+    "kind": "constant_value",
+    "subject": "widgets.client.TIMEOUT",
+    "location": "README.md:24",
+    "raw_text": "`widgets.client.TIMEOUT` defaults to `30`",
+    "asserted_value": "30",
+    "asserted_signature": null,
+    "target": null,
+    "confidence": 0.75,
+    "rule": "markdown.prose-default",
+    "evidence": [
+      "construct=prose_sentence",
+      "operands=code_spans"
+    ]
+  },
+  {
+    "kind": "parameter_exists",
+    "subject": "Client.fetch",
+    "location": "README.md:32",
+    "raw_text": "`url` |  | Address to fetch",
+    "asserted_value": null,
+    "asserted_signature": null,
+    "target": "url",
+    "confidence": 0.9,
+    "rule": "markdown.parameter-table",
+    "evidence": [
+      "construct=parameter_table",
+      "subject=heading:28"
+    ]
+  },
+  {
+    "kind": "default_value",
+    "subject": "Client.fetch",
+    "location": "README.md:33",
+    "raw_text": "`timeout` | `30` | Seconds to wait",
+    "asserted_value": "30",
+    "asserted_signature": null,
+    "target": "timeout",
+    "confidence": 0.9,
+    "rule": "markdown.parameter-table-default",
+    "evidence": [
+      "construct=parameter_table",
+      "subject=heading:28"
+    ]
+  },
+  {
+    "kind": "parameter_exists",
+    "subject": "Client.fetch",
+    "location": "README.md:33",
+    "raw_text": "`timeout` | `30` | Seconds to wait",
+    "asserted_value": null,
+    "asserted_signature": null,
+    "target": "timeout",
+    "confidence": 0.9,
+    "rule": "markdown.parameter-table",
+    "evidence": [
+      "construct=parameter_table",
+      "subject=heading:28"
+    ]
+  },
+  {
+    "kind": "default_value",
+    "subject": "Client.fetch",
+    "location": "README.md:34",
+    "raw_text": "`verify` | `True` | Check certificates",
+    "asserted_value": "True",
+    "asserted_signature": null,
+    "target": "verify",
+    "confidence": 0.9,
+    "rule": "markdown.parameter-table-default",
+    "evidence": [
+      "construct=parameter_table",
+      "subject=heading:28"
+    ]
+  },
+  {
+    "kind": "parameter_exists",
+    "subject": "Client.fetch",
+    "location": "README.md:34",
+    "raw_text": "`verify` | `True` | Check certificates",
+    "asserted_value": null,
+    "asserted_signature": null,
+    "target": "verify",
+    "confidence": 0.9,
+    "rule": "markdown.parameter-table",
+    "evidence": [
+      "construct=parameter_table",
+      "subject=heading:28"
+    ]
+  },
+  {
+    "kind": "default_value",
+    "subject": "Client.fetch",
+    "location": "README.md:43",
+    "raw_text": "`retries` | `3`",
+    "asserted_value": "3",
+    "asserted_signature": null,
+    "target": "retries",
+    "confidence": 0.9,
+    "rule": "markdown.parameter-table-default",
+    "evidence": [
+      "construct=parameter_table",
+      "subject=heading:28"
+    ]
+  },
+  {
+    "kind": "parameter_exists",
+    "subject": "Client.fetch",
+    "location": "README.md:43",
+    "raw_text": "`retries` | `3`",
+    "asserted_value": null,
+    "asserted_signature": null,
+    "target": "retries",
+    "confidence": 0.9,
+    "rule": "markdown.parameter-table",
+    "evidence": [
+      "construct=parameter_table",
+      "subject=heading:28"
+    ]
+  },
+  {
+    "kind": "route",
+    "subject": "widgets.api.create_widget",
+    "location": "README.md:49",
+    "raw_text": "`POST /v1/widgets` | `widgets.api.create_widget`",
+    "asserted_value": "POST /v1/widgets",
+    "asserted_signature": null,
+    "target": null,
+    "confidence": 0.9,
+    "rule": "markdown.route-literal",
+    "evidence": [
+      "construct=route_literal",
+      "subject=named_handler"
+    ]
+  },
+  {
+    "kind": "route",
+    "subject": "widgets.api.delete_widget",
+    "location": "README.md:52",
+    "raw_text": "DELETE /v1/widgets/{id}",
+    "asserted_value": "DELETE /v1/widgets/{id}",
+    "asserted_signature": null,
+    "target": null,
+    "confidence": 0.9,
+    "rule": "markdown.route-literal",
+    "evidence": [
+      "construct=route_literal",
+      "subject=named_handler"
+    ]
+  },
+  {
+    "kind": "parameter_exists",
+    "subject": "kitchen.documented.Client",
+    "location": "src/kitchen/documented.py:13",
+    "raw_text": "base_url: Where the API lives.",
+    "asserted_value": null,
+    "asserted_signature": null,
+    "target": "base_url",
+    "confidence": 1.0,
+    "rule": "docstring.google-parameter",
+    "evidence": [
+      "construct=google_parameter",
+      "subject=attached_symbol"
+    ]
+  },
+  {
+    "kind": "default_value",
+    "subject": "kitchen.documented.Client",
+    "location": "src/kitchen/documented.py:14",
+    "raw_text": "retries (int): How many times to retry. Defaults to 3.",
+    "asserted_value": "3",
+    "asserted_signature": null,
+    "target": "retries",
+    "confidence": 1.0,
+    "rule": "docstring.google-default",
+    "evidence": [
+      "construct=google_parameter",
+      "subject=attached_symbol",
+      "marker=default"
+    ]
+  },
+  {
+    "kind": "parameter_exists",
+    "subject": "kitchen.documented.Client",
+    "location": "src/kitchen/documented.py:14",
+    "raw_text": "retries (int): How many times to retry. Defaults to 3.",
+    "asserted_value": null,
+    "asserted_signature": null,
+    "target": "retries",
+    "confidence": 1.0,
+    "rule": "docstring.google-parameter",
+    "evidence": [
+      "construct=google_parameter",
+      "subject=attached_symbol"
+    ]
+  },
+  {
+    "kind": "default_value",
+    "subject": "kitchen.documented.Client",
+    "location": "src/kitchen/documented.py:15",
+    "raw_text": "session: A transport to reuse (default: None).",
+    "asserted_value": "None",
+    "asserted_signature": null,
+    "target": "session",
+    "confidence": 1.0,
+    "rule": "docstring.google-default",
+    "evidence": [
+      "construct=google_parameter",
+      "subject=attached_symbol",
+      "marker=default"
+    ]
+  },
+  {
+    "kind": "parameter_exists",
+    "subject": "kitchen.documented.Client",
+    "location": "src/kitchen/documented.py:15",
+    "raw_text": "session: A transport to reuse (default: None).",
+    "asserted_value": null,
+    "asserted_signature": null,
+    "target": "session",
+    "confidence": 1.0,
+    "rule": "docstring.google-parameter",
+    "evidence": [
+      "construct=google_parameter",
+      "subject=attached_symbol"
+    ]
+  },
+  {
+    "kind": "signature",
+    "subject": "kitchen.documented.Client.fetch",
+    "location": "src/kitchen/documented.py:19",
+    "raw_text": "fetch(url, timeout=30)",
+    "asserted_value": null,
+    "asserted_signature": {
+      "parameters": [
+        {
+          "name": "url",
+          "kind": "positional_or_keyword",
+          "position": 0,
+          "annotation": null,
+          "default": null
+        },
+        {
+          "name": "timeout",
+          "kind": "keyword_only",
+          "position": 1,
+          "annotation": null,
+          "default": "30"
+        }
+      ],
+      "return_annotation": null,
+      "is_async": false
+    },
+    "target": null,
+    "confidence": 1.0,
+    "rule": "docstring.signature-line",
+    "evidence": [
+      "construct=opening_line",
+      "subject=attached_symbol"
+    ]
+  },
+  {
+    "kind": "parameter_exists",
+    "subject": "kitchen.documented.Client.fetch",
+    "location": "src/kitchen/documented.py:24",
+    "raw_text": "url: The address to fetch.",
+    "asserted_value": null,
+    "asserted_signature": null,
+    "target": "url",
+    "confidence": 1.0,
+    "rule": "docstring.google-parameter",
+    "evidence": [
+      "construct=google_parameter",
+      "subject=attached_symbol"
+    ]
+  },
+  {
+    "kind": "default_value",
+    "subject": "kitchen.documented.Client.fetch",
+    "location": "src/kitchen/documented.py:25",
+    "raw_text": "timeout: Seconds to wait before giving up (default: 30).",
+    "asserted_value": "30",
+    "asserted_signature": null,
+    "target": "timeout",
+    "confidence": 1.0,
+    "rule": "docstring.google-default",
+    "evidence": [
+      "construct=google_parameter",
+      "subject=attached_symbol",
+      "marker=default"
+    ]
+  },
+  {
+    "kind": "parameter_exists",
+    "subject": "kitchen.documented.Client.fetch",
+    "location": "src/kitchen/documented.py:25",
+    "raw_text": "timeout: Seconds to wait before giving up (default: 30).",
+    "asserted_value": null,
+    "asserted_signature": null,
+    "target": "timeout",
+    "confidence": 1.0,
+    "rule": "docstring.google-parameter",
+    "evidence": [
+      "construct=google_parameter",
+      "subject=attached_symbol"
+    ]
+  },
+  {
+    "kind": "parameter_exists",
+    "subject": "kitchen.documented.Client.fetch",
+    "location": "src/kitchen/documented.py:26",
+    "raw_text": "headers: Extra headers to send. Defaults to whatever the session has.",
+    "asserted_value": null,
+    "asserted_signature": null,
+    "target": "headers",
+    "confidence": 1.0,
+    "rule": "docstring.google-parameter",
+    "evidence": [
+      "construct=google_parameter",
+      "subject=attached_symbol"
+    ]
+  },
+  {
+    "kind": "return_type",
+    "subject": "kitchen.documented.Client.fetch",
+    "location": "src/kitchen/documented.py:29",
+    "raw_text": "bytes: The response body.",
+    "asserted_value": "bytes",
+    "asserted_signature": null,
+    "target": null,
+    "confidence": 1.0,
+    "rule": "docstring.return-type",
+    "evidence": [
+      "construct=returns_section",
+      "subject=attached_symbol"
+    ]
+  },
+  {
+    "kind": "usage_example",
+    "subject": "Client",
+    "location": "src/kitchen/documented.py:35",
+    "raw_text": "Client(\"https://api.example.com\")",
+    "asserted_value": null,
+    "asserted_signature": null,
+    "target": null,
+    "confidence": 1.0,
+    "rule": "docstring.usage-call",
+    "evidence": [
+      "construct=fenced_code[python]",
+      "shape=usage"
+    ]
+  },
+  {
+    "kind": "signature",
+    "subject": "Client.fetch",
+    "location": "src/kitchen/documented.py:36",
+    "raw_text": "client.fetch(url, timeout=5)",
+    "asserted_value": null,
+    "asserted_signature": {
+      "parameters": [
+        {
+          "name": "url",
+          "kind": "positional_or_keyword",
+          "position": 0,
+          "annotation": null,
+          "default": null
+        },
+        {
+          "name": "timeout",
+          "kind": "keyword_only",
+          "position": 1,
+          "annotation": null,
+          "default": "5"
+        }
+      ],
+      "return_annotation": null,
+      "is_async": false
+    },
+    "target": null,
+    "confidence": 1.0,
+    "rule": "docstring.interface-call",
+    "evidence": [
+      "construct=fenced_code[python]",
+      "shape=interface"
+    ]
+  },
+  {
+    "kind": "parameter_exists",
+    "subject": "kitchen.documented.Client.close",
+    "location": "src/kitchen/documented.py:49",
+    "raw_text": ":param force: Whether to close even with requests in flight.",
+    "asserted_value": null,
+    "asserted_signature": null,
+    "target": "force",
+    "confidence": 1.0,
+    "rule": "docstring.sphinx-parameter",
+    "evidence": [
+      "construct=sphinx_parameter",
+      "subject=attached_symbol"
+    ]
+  },
+  {
+    "kind": "return_type",
+    "subject": "kitchen.documented.Client.close",
+    "location": "src/kitchen/documented.py:51",
+    "raw_text": ":rtype: None",
+    "asserted_value": "None",
+    "asserted_signature": null,
+    "target": null,
+    "confidence": 1.0,
+    "rule": "docstring.return-type",
+    "evidence": [
+      "construct=returns_section",
+      "subject=attached_symbol"
+    ]
+  },
+  {
+    "kind": "parameter_exists",
+    "subject": "kitchen.documented.summarise",
+    "location": "src/kitchen/documented.py:65",
+    "raw_text": "rows : list[int]",
+    "asserted_value": null,
+    "asserted_signature": null,
+    "target": "rows",
+    "confidence": 1.0,
+    "rule": "docstring.numpy-parameter",
+    "evidence": [
+      "construct=numpy_parameter",
+      "subject=attached_symbol"
+    ]
+  },
+  {
+    "kind": "default_value",
+    "subject": "kitchen.documented.summarise",
+    "location": "src/kitchen/documented.py:67",
+    "raw_text": "scale : int",
+    "asserted_value": "2",
+    "asserted_signature": null,
+    "target": "scale",
+    "confidence": 1.0,
+    "rule": "docstring.numpy-default",
+    "evidence": [
+      "construct=numpy_parameter",
+      "subject=attached_symbol",
+      "marker=default"
+    ]
+  },
+  {
+    "kind": "parameter_exists",
+    "subject": "kitchen.documented.summarise",
+    "location": "src/kitchen/documented.py:67",
+    "raw_text": "scale : int",
+    "asserted_value": null,
+    "asserted_signature": null,
+    "target": "scale",
+    "confidence": 1.0,
+    "rule": "docstring.numpy-parameter",
+    "evidence": [
+      "construct=numpy_parameter",
+      "subject=attached_symbol"
+    ]
+  },
+  {
+    "kind": "return_type",
+    "subject": "kitchen.documented.summarise",
+    "location": "src/kitchen/documented.py:72",
+    "raw_text": "int",
+    "asserted_value": "int",
+    "asserted_signature": null,
+    "target": null,
+    "confidence": 1.0,
+    "rule": "docstring.return-type",
+    "evidence": [
+      "construct=returns_section",
+      "subject=attached_symbol"
+    ]
+  }
+]

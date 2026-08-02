@@ -132,4 +132,7 @@ Enforced by construction, not by convention:
 - [Code intelligence](code-intelligence.md) — stages 2 and 3 in detail: what the
   Python adapter extracts, what the differ will classify, and what neither will
   guess at
+- [Claim extraction](claim-extraction.md) — stage 4 in detail: which constructs
+  become claims, what each one is worth, and the far larger set that is
+  deliberately left unread
 - [Decision records](../adr/) — why each of these choices was made

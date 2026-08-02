@@ -10,6 +10,6 @@ works in terms of those two modules, so a grammar-API change is a change to two
 files rather than to every extractor.
 """
 
-from veritas.adapters.parsing.python import PythonAdapter, collect_imports
+from veritas.adapters.parsing.python import PythonAdapter, PythonDocstringSource, collect_imports
 
-__all__ = ["PythonAdapter", "collect_imports"]
+__all__ = ["PythonAdapter", "PythonDocstringSource", "collect_imports"]

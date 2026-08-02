@@ -1,0 +1,22 @@
+[
+  {
+    "code": "claim_subject_unknown",
+    "location": "README.md:50",
+    "subject": "GET /v1/widgets"
+  },
+  {
+    "code": "example_unparseable",
+    "location": "README.md:57",
+    "subject": null
+  },
+  {
+    "code": "claim_subject_unknown",
+    "location": "README.md:62-64",
+    "subject": null
+  },
+  {
+    "code": "claim_subject_unknown",
+    "location": "src/kitchen/documented.py:41",
+    "subject": "src/kitchen/documented.py:40-42"
+  }
+]

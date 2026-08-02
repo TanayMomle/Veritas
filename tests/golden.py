@@ -19,9 +19,11 @@ from collections.abc import Iterable, Sequence
 from pathlib import Path
 from typing import Any
 
-from veritas.core.models import ChangeSet, SemanticChange, Signature, Symbol
+from veritas.analysis.docs.provenance import ExtractionResult
+from veritas.core.models import ChangeSet, Claim, SemanticChange, Signature, Symbol
 
 GOLDEN_ROOT = Path(__file__).resolve().parent / "fixtures" / "symbols"
+DOCS_GOLDEN_ROOT = Path(__file__).resolve().parent / "fixtures" / "docs"
 
 
 def symbol_json(symbol: Symbol) -> dict[str, Any]:
@@ -63,13 +65,52 @@ def changes_json(changes: ChangeSet) -> list[dict[str, Any]]:
     return [change_json(change) for change in changes]
 
 
-def read_golden(name: str) -> Sequence[dict[str, Any]]:
+def claim_json(claim: Claim, result: ExtractionResult) -> dict[str, Any]:
+    """Return a claim, with the evidence behind it, as plain JSON data.
+
+    Provenance is snapshotted beside the claim rather than separately. The
+    snapshot's job is to fail when extraction changes at all, and "the same
+    claim, now for a different reason" is exactly such a change.
+    """
+    provenance = result.explain(claim)
+    return {
+        "kind": claim.kind.value,
+        "subject": claim.subject,
+        "location": str(claim.location),
+        "raw_text": claim.raw_text,
+        "asserted_value": claim.asserted_value,
+        "asserted_signature": _signature_json(claim.asserted_signature),
+        "target": claim.target,
+        "confidence": claim.confidence,
+        "rule": None if provenance is None else provenance.rule,
+        "evidence": None if provenance is None else list(provenance.evidence),
+    }
+
+
+def claims_json(result: ExtractionResult) -> list[dict[str, Any]]:
+    """Return every extracted claim as plain JSON data."""
+    return [claim_json(claim, result) for claim in result.claims]
+
+
+def diagnostics_json(result: ExtractionResult) -> list[dict[str, Any]]:
+    """Return every extraction diagnostic as plain JSON data."""
+    return [
+        {
+            "code": diagnostic.code.value,
+            "location": None if diagnostic.location is None else str(diagnostic.location),
+            "subject": diagnostic.subject,
+        }
+        for diagnostic in result.diagnostics
+    ]
+
+
+def read_golden(name: str, *, root: Path = GOLDEN_ROOT) -> Sequence[dict[str, Any]]:
     """Return the recorded snapshot called ``name``."""
-    loaded: Sequence[dict[str, Any]] = json.loads((GOLDEN_ROOT / name).read_text(encoding="utf-8"))
+    loaded: Sequence[dict[str, Any]] = json.loads((root / name).read_text(encoding="utf-8"))
     return loaded
 
 
-def write_golden(name: str, payload: Sequence[dict[str, Any]]) -> None:
+def write_golden(name: str, payload: Sequence[dict[str, Any]], *, root: Path = GOLDEN_ROOT) -> None:
     """Overwrite the snapshot called ``name``. Used only by the regenerator.
 
     Newlines are written literally: development happens on Windows and CI runs
@@ -77,7 +118,7 @@ def write_golden(name: str, payload: Sequence[dict[str, Any]]) -> None:
     regenerated it is a diff nobody can read.
     """
     text = json.dumps(payload, indent=2, ensure_ascii=False)
-    (GOLDEN_ROOT / name).write_text(f"{text}\n", encoding="utf-8", newline="\n")
+    (root / name).write_text(f"{text}\n", encoding="utf-8", newline="\n")
 
 
 def _signature_json(signature: Signature | None) -> dict[str, Any] | None:

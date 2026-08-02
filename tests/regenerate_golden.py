@@ -11,24 +11,45 @@ from __future__ import annotations
 
 import sys
 
-from tests.golden import changes_json, symbols_json, write_golden
+from tests.documents import kitchen_sink_claims, near_miss_claims
+from tests.golden import (
+    DOCS_GOLDEN_ROOT,
+    changes_json,
+    claims_json,
+    diagnostics_json,
+    symbols_json,
+    write_golden,
+)
 from tests.parsing import fixture_table
 from veritas.analysis.code import SemanticDiffer
 
 SYMBOLS_SNAPSHOT = "kitchen_sink.symbols.json"
 CHANGES_SNAPSHOT = "kitchen_sink.changes.json"
+CLAIMS_SNAPSHOT = "kitchen_sink.claims.json"
+EXTRACTION_DIAGNOSTICS_SNAPSHOT = "kitchen_sink.diagnostics.json"
+NEAR_MISS_SNAPSHOT = "near_misses.claims.json"
 
 
 def main() -> int:
-    """Regenerate both snapshots and report where they were written."""
+    """Regenerate every snapshot and report where each was written."""
     base = fixture_table("kitchen_sink.py", revision="base")
     head = fixture_table("kitchen_sink_after.py", revision="head")
 
     write_golden(SYMBOLS_SNAPSHOT, symbols_json(base))
     write_golden(CHANGES_SNAPSHOT, changes_json(SemanticDiffer().diff(base, head)))
 
+    claims = kitchen_sink_claims()
+    write_golden(CLAIMS_SNAPSHOT, claims_json(claims), root=DOCS_GOLDEN_ROOT)
+    write_golden(
+        EXTRACTION_DIAGNOSTICS_SNAPSHOT, diagnostics_json(claims), root=DOCS_GOLDEN_ROOT
+    )
+    write_golden(NEAR_MISS_SNAPSHOT, claims_json(near_miss_claims()), root=DOCS_GOLDEN_ROOT)
+
     sys.stdout.write(f"wrote {SYMBOLS_SNAPSHOT} ({len(base)} symbols)\n")
     sys.stdout.write(f"wrote {CHANGES_SNAPSHOT}\n")
+    sys.stdout.write(f"wrote {CLAIMS_SNAPSHOT} ({len(claims.claims)} claims)\n")
+    sys.stdout.write(f"wrote {EXTRACTION_DIAGNOSTICS_SNAPSHOT}\n")
+    sys.stdout.write(f"wrote {NEAR_MISS_SNAPSHOT}\n")
     return 0
 
 

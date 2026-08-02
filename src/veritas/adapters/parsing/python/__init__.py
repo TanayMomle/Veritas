@@ -7,6 +7,7 @@ decorators, docstrings and bound values, all as source text, never evaluated.
 """
 
 from veritas.adapters.parsing.python.adapter import PythonAdapter
+from veritas.adapters.parsing.python.docstrings import PythonDocstringSource
 from veritas.adapters.parsing.python.imports import collect_imports
 
-__all__ = ["PythonAdapter", "collect_imports"]
+__all__ = ["PythonAdapter", "PythonDocstringSource", "collect_imports"]

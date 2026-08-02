@@ -14,6 +14,7 @@ readable.
 | [0002](0002-hexagonal-architecture.md) | Hexagonal core; GitHub is an adapter, and the CLI ships first | Accepted |
 | [0003](0003-optional-embeddings.md) | The core install has zero runtime dependencies | Accepted |
 | [0004](0004-conservative-symbol-extraction.md) | The symbol table asserts only what it can defend, and reports every gap | Accepted |
+| [0005](0005-deterministic-claim-extraction.md) | Extraction reads only what it can defend, and explains every claim it makes | Accepted |
 
 ## Writing a new record
 

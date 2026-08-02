@@ -36,6 +36,11 @@ class DiagnosticCode(StrEnum):
     FILE_UNREADABLE = "file_unreadable"
     #: Two declarations claimed one qualified name; the later one was dropped.
     DUPLICATE_SYMBOL = "duplicate_symbol"
+    #: A documented example was not valid code; no claim was taken from it.
+    EXAMPLE_UNPARSEABLE = "example_unparseable"
+    #: Documentation asserted something about a symbol it never named, and no
+    #: symbol could be attributed deterministically. The claim was not invented.
+    CLAIM_SUBJECT_UNKNOWN = "claim_subject_unknown"
 
 
 @dataclass(frozen=True, slots=True)
