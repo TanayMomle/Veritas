@@ -1,0 +1,584 @@
+[
+  {
+    "qualified_name": "kitchen.sink",
+    "kind": "module",
+    "location": "src/kitchen/sink.py:1-103",
+    "signature": null,
+    "value": null,
+    "docstring": "A repository in one file: everything the Python adapter has to see.\n\nThis is the *base* revision of the golden pair. ``kitchen_sink_after.py`` is the\nsame file after a plausible pull request, and the two snapshots beside them\nrecord exactly what the adapter extracts and exactly how the differ compares\nthem. Neither file is imported or executed - names such as ``app`` are never\ndefined, deliberately, because parsing must never depend on being able to.",
+    "body_hash": null,
+    "decorators": [],
+    "is_public": true
+  },
+  {
+    "qualified_name": "kitchen.sink.Client",
+    "kind": "class",
+    "location": "src/kitchen/sink.py:24-48",
+    "signature": null,
+    "value": null,
+    "docstring": "A documented client.",
+    "body_hash": null,
+    "decorators": [],
+    "is_public": true
+  },
+  {
+    "qualified_name": "kitchen.sink.Client.Options",
+    "kind": "class",
+    "location": "src/kitchen/sink.py:45-48",
+    "signature": null,
+    "value": null,
+    "docstring": "Nested options.",
+    "body_hash": null,
+    "decorators": [],
+    "is_public": true
+  },
+  {
+    "qualified_name": "kitchen.sink.Client.Options.verify",
+    "kind": "constant",
+    "location": "src/kitchen/sink.py:48",
+    "signature": null,
+    "value": "True",
+    "docstring": null,
+    "body_hash": null,
+    "decorators": [],
+    "is_public": true
+  },
+  {
+    "qualified_name": "kitchen.sink.Client.__init__",
+    "kind": "method",
+    "location": "src/kitchen/sink.py:29-32",
+    "signature": {
+      "parameters": [
+        {
+          "name": "self",
+          "kind": "positional_only",
+          "position": 0,
+          "annotation": null,
+          "default": null
+        },
+        {
+          "name": "base_url",
+          "kind": "positional_only",
+          "position": 1,
+          "annotation": "str",
+          "default": null
+        },
+        {
+          "name": "timeout",
+          "kind": "positional_or_keyword",
+          "position": 2,
+          "annotation": "int",
+          "default": "DEFAULT_TIMEOUT"
+        }
+      ],
+      "return_annotation": "None",
+      "is_async": false
+    },
+    "value": null,
+    "docstring": "Store the connection settings.",
+    "body_hash": "46dac78d5f0668f0",
+    "decorators": [],
+    "is_public": true
+  },
+  {
+    "qualified_name": "kitchen.sink.Client._sign",
+    "kind": "method",
+    "location": "src/kitchen/sink.py:42-43",
+    "signature": {
+      "parameters": [
+        {
+          "name": "self",
+          "kind": "positional_or_keyword",
+          "position": 0,
+          "annotation": null,
+          "default": null
+        },
+        {
+          "name": "payload",
+          "kind": "positional_or_keyword",
+          "position": 1,
+          "annotation": "bytes",
+          "default": null
+        }
+      ],
+      "return_annotation": "bytes",
+      "is_async": false
+    },
+    "value": null,
+    "docstring": null,
+    "body_hash": "a7301ecd60841d95",
+    "decorators": [],
+    "is_public": false
+  },
+  {
+    "qualified_name": "kitchen.sink.Client.base_url",
+    "kind": "method",
+    "location": "src/kitchen/sink.py:35-36",
+    "signature": {
+      "parameters": [
+        {
+          "name": "self",
+          "kind": "positional_or_keyword",
+          "position": 0,
+          "annotation": null,
+          "default": null
+        }
+      ],
+      "return_annotation": "str",
+      "is_async": false
+    },
+    "value": null,
+    "docstring": null,
+    "body_hash": "48e897a776707141",
+    "decorators": [
+      "@property"
+    ],
+    "is_public": true
+  },
+  {
+    "qualified_name": "kitchen.sink.Client.fetch",
+    "kind": "method",
+    "location": "src/kitchen/sink.py:38-40",
+    "signature": {
+      "parameters": [
+        {
+          "name": "self",
+          "kind": "positional_or_keyword",
+          "position": 0,
+          "annotation": null,
+          "default": null
+        },
+        {
+          "name": "url",
+          "kind": "positional_or_keyword",
+          "position": 1,
+          "annotation": "str",
+          "default": null
+        },
+        {
+          "name": "timeout",
+          "kind": "keyword_only",
+          "position": 2,
+          "annotation": "int",
+          "default": "30"
+        },
+        {
+          "name": "retries",
+          "kind": "keyword_only",
+          "position": 3,
+          "annotation": "int",
+          "default": "3"
+        }
+      ],
+      "return_annotation": "bytes",
+      "is_async": true
+    },
+    "value": null,
+    "docstring": "Fetch ``url`` and return the raw body.",
+    "body_hash": "4c130c60662303ce",
+    "decorators": [],
+    "is_public": true
+  },
+  {
+    "qualified_name": "kitchen.sink.Client.retries",
+    "kind": "constant",
+    "location": "src/kitchen/sink.py:27",
+    "signature": null,
+    "value": "RETRY_BUDGET",
+    "docstring": null,
+    "body_hash": null,
+    "decorators": [],
+    "is_public": true
+  },
+  {
+    "qualified_name": "kitchen.sink.DEFAULT_TIMEOUT",
+    "kind": "constant",
+    "location": "src/kitchen/sink.py:17",
+    "signature": null,
+    "value": "30",
+    "docstring": null,
+    "body_hash": null,
+    "decorators": [],
+    "is_public": true
+  },
+  {
+    "qualified_name": "kitchen.sink.DESCRIPTION",
+    "kind": "constant",
+    "location": "src/kitchen/sink.py:21",
+    "signature": null,
+    "value": null,
+    "docstring": null,
+    "body_hash": null,
+    "decorators": [],
+    "is_public": true
+  },
+  {
+    "qualified_name": "kitchen.sink.GREETING",
+    "kind": "constant",
+    "location": "src/kitchen/sink.py:19",
+    "signature": null,
+    "value": "\"héllo wörld\"",
+    "docstring": null,
+    "body_hash": null,
+    "decorators": [],
+    "is_public": true
+  },
+  {
+    "qualified_name": "kitchen.sink.RETRY_BUDGET",
+    "kind": "constant",
+    "location": "src/kitchen/sink.py:18",
+    "signature": null,
+    "value": "3",
+    "docstring": null,
+    "body_hash": null,
+    "decorators": [],
+    "is_public": true
+  },
+  {
+    "qualified_name": "kitchen.sink._INTERNAL_FLAG",
+    "kind": "constant",
+    "location": "src/kitchen/sink.py:20",
+    "signature": null,
+    "value": "False",
+    "docstring": null,
+    "body_hash": null,
+    "decorators": [],
+    "is_public": false
+  },
+  {
+    "qualified_name": "kitchen.sink._private_helper",
+    "kind": "function",
+    "location": "src/kitchen/sink.py:102-103",
+    "signature": {
+      "parameters": [],
+      "return_annotation": "None",
+      "is_async": false
+    },
+    "value": null,
+    "docstring": null,
+    "body_hash": "d74ff0ee8da3b980",
+    "decorators": [],
+    "is_public": false
+  },
+  {
+    "qualified_name": "kitchen.sink.configure",
+    "kind": "function",
+    "location": "src/kitchen/sink.py:60-61",
+    "signature": {
+      "parameters": [
+        {
+          "name": "name",
+          "kind": "positional_or_keyword",
+          "position": 0,
+          "annotation": "str",
+          "default": null
+        },
+        {
+          "name": "value",
+          "kind": "positional_or_keyword",
+          "position": 1,
+          "annotation": "str",
+          "default": null
+        }
+      ],
+      "return_annotation": "None",
+      "is_async": false
+    },
+    "value": null,
+    "docstring": null,
+    "body_hash": "c313bdde4d5279c7",
+    "decorators": [],
+    "is_public": true
+  },
+  {
+    "qualified_name": "kitchen.sink.encode",
+    "kind": "function",
+    "location": "src/kitchen/sink.py:97-99",
+    "signature": {
+      "parameters": [
+        {
+          "name": "value",
+          "kind": "positional_or_keyword",
+          "position": 0,
+          "annotation": "str",
+          "default": null
+        }
+      ],
+      "return_annotation": "bytes",
+      "is_async": false
+    },
+    "value": null,
+    "docstring": "Encode ``value`` for transport.",
+    "body_hash": "481f41d12b89cb49",
+    "decorators": [],
+    "is_public": true
+  },
+  {
+    "qualified_name": "kitchen.sink.feature_flag",
+    "kind": "function",
+    "location": "src/kitchen/sink.py:74-75",
+    "signature": {
+      "parameters": [],
+      "return_annotation": "bool",
+      "is_async": false
+    },
+    "value": null,
+    "docstring": null,
+    "body_hash": "30c94b90435287f6",
+    "decorators": [],
+    "is_public": true
+  },
+  {
+    "qualified_name": "kitchen.sink.legacy",
+    "kind": "function",
+    "location": "src/kitchen/sink.py:89-90",
+    "signature": {
+      "parameters": [
+        {
+          "name": "payload",
+          "kind": "positional_or_keyword",
+          "position": 0,
+          "annotation": "bytes",
+          "default": null
+        }
+      ],
+      "return_annotation": "bytes",
+      "is_async": false
+    },
+    "value": null,
+    "docstring": null,
+    "body_hash": "a7301ecd60841d95",
+    "decorators": [
+      "@app.route(\"/v1/legacy\", methods=[\"POST\", \"PUT\"])"
+    ],
+    "is_public": true
+  },
+  {
+    "qualified_name": "kitchen.sink.legacy[POST /v1/legacy]",
+    "kind": "route",
+    "location": "src/kitchen/sink.py:88",
+    "signature": {
+      "parameters": [
+        {
+          "name": "payload",
+          "kind": "positional_or_keyword",
+          "position": 0,
+          "annotation": "bytes",
+          "default": null
+        }
+      ],
+      "return_annotation": "bytes",
+      "is_async": false
+    },
+    "value": "POST /v1/legacy",
+    "docstring": null,
+    "body_hash": null,
+    "decorators": [
+      "@app.route(\"/v1/legacy\", methods=[\"POST\", \"PUT\"])"
+    ],
+    "is_public": true
+  },
+  {
+    "qualified_name": "kitchen.sink.legacy[PUT /v1/legacy]",
+    "kind": "route",
+    "location": "src/kitchen/sink.py:88",
+    "signature": {
+      "parameters": [
+        {
+          "name": "payload",
+          "kind": "positional_or_keyword",
+          "position": 0,
+          "annotation": "bytes",
+          "default": null
+        }
+      ],
+      "return_annotation": "bytes",
+      "is_async": false
+    },
+    "value": "PUT /v1/legacy",
+    "docstring": null,
+    "body_hash": null,
+    "decorators": [
+      "@app.route(\"/v1/legacy\", methods=[\"POST\", \"PUT\"])"
+    ],
+    "is_public": true
+  },
+  {
+    "qualified_name": "kitchen.sink.list_users",
+    "kind": "function",
+    "location": "src/kitchen/sink.py:83-85",
+    "signature": {
+      "parameters": [
+        {
+          "name": "limit",
+          "kind": "positional_or_keyword",
+          "position": 0,
+          "annotation": "int",
+          "default": "10"
+        }
+      ],
+      "return_annotation": "list[str]",
+      "is_async": true
+    },
+    "value": null,
+    "docstring": "List the users.",
+    "body_hash": "151fbc98c513bf44",
+    "decorators": [
+      "@app.get(\"/v1/users\")"
+    ],
+    "is_public": true
+  },
+  {
+    "qualified_name": "kitchen.sink.list_users[GET /v1/users]",
+    "kind": "route",
+    "location": "src/kitchen/sink.py:82",
+    "signature": {
+      "parameters": [
+        {
+          "name": "limit",
+          "kind": "positional_or_keyword",
+          "position": 0,
+          "annotation": "int",
+          "default": "10"
+        }
+      ],
+      "return_annotation": "list[str]",
+      "is_async": true
+    },
+    "value": "GET /v1/users",
+    "docstring": "List the users.",
+    "body_hash": null,
+    "decorators": [
+      "@app.get(\"/v1/users\")"
+    ],
+    "is_public": true
+  },
+  {
+    "qualified_name": "kitchen.sink.paginate",
+    "kind": "function",
+    "location": "src/kitchen/sink.py:51-53",
+    "signature": {
+      "parameters": [
+        {
+          "name": "items",
+          "kind": "positional_or_keyword",
+          "position": 0,
+          "annotation": "Iterator[str]",
+          "default": null
+        },
+        {
+          "name": "size",
+          "kind": "positional_or_keyword",
+          "position": 1,
+          "annotation": "int",
+          "default": null
+        }
+      ],
+      "return_annotation": "Iterator[str]",
+      "is_async": false
+    },
+    "value": null,
+    "docstring": "Yield ``items`` in batches.",
+    "body_hash": "70885387ba3cbccb",
+    "decorators": [],
+    "is_public": true
+  },
+  {
+    "qualified_name": "kitchen.sink.pattern",
+    "kind": "function",
+    "location": "src/kitchen/sink.py:69-71",
+    "signature": {
+      "parameters": [],
+      "return_annotation": "str",
+      "is_async": false
+    },
+    "value": null,
+    "docstring": "Return a pattern matching ``\\d+``.",
+    "body_hash": "9b1be2adc5bb6668",
+    "decorators": [],
+    "is_public": true
+  },
+  {
+    "qualified_name": "kitchen.sink.render",
+    "kind": "function",
+    "location": "src/kitchen/sink.py:56-57",
+    "signature": {
+      "parameters": [
+        {
+          "name": "width",
+          "kind": "keyword_only",
+          "position": 0,
+          "annotation": "int",
+          "default": "80"
+        },
+        {
+          "name": "height",
+          "kind": "keyword_only",
+          "position": 1,
+          "annotation": "int",
+          "default": "24"
+        }
+      ],
+      "return_annotation": "str",
+      "is_async": false
+    },
+    "value": null,
+    "docstring": null,
+    "body_hash": "cb36acd6faa26f84",
+    "decorators": [],
+    "is_public": true
+  },
+  {
+    "qualified_name": "kitchen.sink.shout",
+    "kind": "function",
+    "location": "src/kitchen/sink.py:64-66",
+    "signature": {
+      "parameters": [
+        {
+          "name": "word",
+          "kind": "positional_or_keyword",
+          "position": 0,
+          "annotation": "str",
+          "default": null
+        },
+        {
+          "name": "times",
+          "kind": "positional_or_keyword",
+          "position": 1,
+          "annotation": "int",
+          "default": "1"
+        }
+      ],
+      "return_annotation": "str",
+      "is_async": false
+    },
+    "value": null,
+    "docstring": null,
+    "body_hash": "55fa27c591739079",
+    "decorators": [],
+    "is_public": true
+  },
+  {
+    "qualified_name": "kitchen.sink.to_json",
+    "kind": "function",
+    "location": "src/kitchen/sink.py:78-79",
+    "signature": {
+      "parameters": [
+        {
+          "name": "value",
+          "kind": "positional_or_keyword",
+          "position": 0,
+          "annotation": "object",
+          "default": null
+        }
+      ],
+      "return_annotation": "str",
+      "is_async": false
+    },
+    "value": null,
+    "docstring": null,
+    "body_hash": "3281988627c9bf2e",
+    "decorators": [],
+    "is_public": true
+  }
+]

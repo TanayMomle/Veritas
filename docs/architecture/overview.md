@@ -129,4 +129,7 @@ Enforced by construction, not by convention:
 ## Further reading
 
 - [Domain model](domain-model.md) — the vocabulary in detail
+- [Code intelligence](code-intelligence.md) — stages 2 and 3 in detail: what the
+  Python adapter extracts, what the differ will classify, and what neither will
+  guess at
 - [Decision records](../adr/) — why each of these choices was made

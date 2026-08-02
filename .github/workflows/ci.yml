@@ -26,8 +26,10 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
 
+      # The parsing extra is not optional for development: the tree-sitter
+      # adapter and its golden snapshots are part of the suite these jobs gate.
       - name: Install
-        run: pip install -e ".[dev]"
+        run: pip install -e ".[dev,parsing]"
 
       - name: Ruff (lint)
         run: ruff check --output-format=github .
@@ -56,8 +58,10 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
 
+      # The parsing extra is not optional for development: the tree-sitter
+      # adapter and its golden snapshots are part of the suite these jobs gate.
       - name: Install
-        run: pip install -e ".[dev]"
+        run: pip install -e ".[dev,parsing]"
 
       - name: Pytest
         run: pytest --cov=veritas --cov-report=term-missing --cov-report=xml

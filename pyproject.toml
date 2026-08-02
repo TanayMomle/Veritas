@@ -93,6 +93,14 @@ exclude_lines = [
 target-version = "py312"
 line-length = 100
 src = ["src", "tests"]
+# Test fixtures are *input* to the analyser, not project code. They contain
+# deliberately awkward Python - undefined names, dense declarations, shapes a
+# linter would rewrite - because that is what they exist to exercise. Linting or
+# type-checking them would either fail the build or, worse, quietly reformat the
+# thing under test. force-exclude applies the rule when pre-commit passes the
+# files by name.
+extend-exclude = ["tests/fixtures"]
+force-exclude = true
 
 [tool.ruff.lint]
 select = [
@@ -145,6 +153,7 @@ mypy-init-return = true
 [tool.mypy]
 python_version = "3.12"
 files = ["src/veritas", "tests"]
+exclude = ["^tests/fixtures/"]
 strict = true
 warn_unreachable = true
 enable_error_code = [

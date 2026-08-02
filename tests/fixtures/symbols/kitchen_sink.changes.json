@@ -1,0 +1,212 @@
+[
+  {
+    "kind": "docstring_changed",
+    "qualified_name": "kitchen.sink",
+    "target": null,
+    "before": null,
+    "after": null,
+    "previous_qualified_name": null,
+    "location": "src/kitchen/sink.py:1-103",
+    "is_breaking": false
+  },
+  {
+    "kind": "constant_value_changed",
+    "qualified_name": "kitchen.sink.Client.Options.verify",
+    "target": null,
+    "before": "True",
+    "after": "False",
+    "previous_qualified_name": null,
+    "location": "src/kitchen/sink.py:48",
+    "is_breaking": false
+  },
+  {
+    "kind": "annotation_changed",
+    "qualified_name": "kitchen.sink.Client.__init__",
+    "target": "timeout",
+    "before": "int",
+    "after": "float",
+    "previous_qualified_name": null,
+    "location": "src/kitchen/sink.py:29-32",
+    "is_breaking": false
+  },
+  {
+    "kind": "parameter_added",
+    "qualified_name": "kitchen.sink.Client._sign",
+    "target": "algorithm",
+    "before": null,
+    "after": "algorithm: str = \"sha256\"",
+    "previous_qualified_name": null,
+    "location": "src/kitchen/sink.py:42-43",
+    "is_breaking": false
+  },
+  {
+    "kind": "body_changed",
+    "qualified_name": "kitchen.sink.Client.base_url",
+    "target": null,
+    "before": "48e897a776707141",
+    "after": "f2a45dd5e2da472b",
+    "previous_qualified_name": null,
+    "location": "src/kitchen/sink.py:35-36",
+    "is_breaking": false
+  },
+  {
+    "kind": "default_changed",
+    "qualified_name": "kitchen.sink.Client.fetch",
+    "target": "timeout_s",
+    "before": "30",
+    "after": "60",
+    "previous_qualified_name": null,
+    "location": "src/kitchen/sink.py:38-40",
+    "is_breaking": false
+  },
+  {
+    "kind": "parameter_renamed",
+    "qualified_name": "kitchen.sink.Client.fetch",
+    "target": "timeout",
+    "before": "timeout",
+    "after": "timeout_s",
+    "previous_qualified_name": null,
+    "location": "src/kitchen/sink.py:38-40",
+    "is_breaking": true
+  },
+  {
+    "kind": "constant_value_changed",
+    "qualified_name": "kitchen.sink.DEFAULT_TIMEOUT",
+    "target": null,
+    "before": "30",
+    "after": "60",
+    "previous_qualified_name": null,
+    "location": "src/kitchen/sink.py:17",
+    "is_breaking": false
+  },
+  {
+    "kind": "symbol_added",
+    "qualified_name": "kitchen.sink.MAX_BODY_BYTES",
+    "target": null,
+    "before": null,
+    "after": "kitchen.sink.MAX_BODY_BYTES = 1024",
+    "previous_qualified_name": null,
+    "location": "src/kitchen/sink.py:21",
+    "is_breaking": false
+  },
+  {
+    "kind": "symbol_removed",
+    "qualified_name": "kitchen.sink._INTERNAL_FLAG",
+    "target": null,
+    "before": "kitchen.sink._INTERNAL_FLAG = False",
+    "after": null,
+    "previous_qualified_name": null,
+    "location": "src/kitchen/sink.py:20",
+    "is_breaking": true
+  },
+  {
+    "kind": "parameter_kind_changed",
+    "qualified_name": "kitchen.sink.configure",
+    "target": "value",
+    "before": "positional_or_keyword",
+    "after": "keyword_only",
+    "previous_qualified_name": null,
+    "location": "src/kitchen/sink.py:60-61",
+    "is_breaking": true
+  },
+  {
+    "kind": "symbol_kind_changed",
+    "qualified_name": "kitchen.sink.feature_flag",
+    "target": null,
+    "before": "function",
+    "after": "constant",
+    "previous_qualified_name": null,
+    "location": "src/kitchen/sink.py:74",
+    "is_breaking": true
+  },
+  {
+    "kind": "symbol_removed",
+    "qualified_name": "kitchen.sink.legacy[PUT /v1/legacy]",
+    "target": null,
+    "before": "kitchen.sink.legacy[PUT /v1/legacy](payload: bytes) -> bytes",
+    "after": null,
+    "previous_qualified_name": null,
+    "location": "src/kitchen/sink.py:88",
+    "is_breaking": true
+  },
+  {
+    "kind": "default_changed",
+    "qualified_name": "kitchen.sink.list_users",
+    "target": "limit",
+    "before": "10",
+    "after": "25",
+    "previous_qualified_name": null,
+    "location": "src/kitchen/sink.py:82-84",
+    "is_breaking": false
+  },
+  {
+    "kind": "default_changed",
+    "qualified_name": "kitchen.sink.list_users[GET /v1/users]",
+    "target": "limit",
+    "before": "10",
+    "after": "25",
+    "previous_qualified_name": null,
+    "location": "src/kitchen/sink.py:81",
+    "is_breaking": false
+  },
+  {
+    "kind": "docstring_changed",
+    "qualified_name": "kitchen.sink.paginate",
+    "target": null,
+    "before": null,
+    "after": null,
+    "previous_qualified_name": null,
+    "location": "src/kitchen/sink.py:51-53",
+    "is_breaking": false
+  },
+  {
+    "kind": "parameter_reordered",
+    "qualified_name": "kitchen.sink.paginate",
+    "target": null,
+    "before": "items, size",
+    "after": "size, items",
+    "previous_qualified_name": null,
+    "location": "src/kitchen/sink.py:51-53",
+    "is_breaking": true
+  },
+  {
+    "kind": "return_type_changed",
+    "qualified_name": "kitchen.sink.pattern",
+    "target": null,
+    "before": "str",
+    "after": "bytes",
+    "previous_qualified_name": null,
+    "location": "src/kitchen/sink.py:69-71",
+    "is_breaking": false
+  },
+  {
+    "kind": "symbol_renamed",
+    "qualified_name": "kitchen.sink.serialize",
+    "target": null,
+    "before": "kitchen.sink.to_json",
+    "after": "kitchen.sink.serialize",
+    "previous_qualified_name": "kitchen.sink.to_json",
+    "location": "src/kitchen/sink.py:77-78",
+    "is_breaking": true
+  },
+  {
+    "kind": "body_changed",
+    "qualified_name": "kitchen.sink.shout",
+    "target": null,
+    "before": "55fa27c591739079",
+    "after": "187db85024361673",
+    "previous_qualified_name": null,
+    "location": "src/kitchen/sink.py:64-66",
+    "is_breaking": false
+  },
+  {
+    "kind": "parameter_removed",
+    "qualified_name": "kitchen.sink.shout",
+    "target": "times",
+    "before": "times: int = 1",
+    "after": null,
+    "previous_qualified_name": null,
+    "location": "src/kitchen/sink.py:64-66",
+    "is_breaking": true
+  }
+]

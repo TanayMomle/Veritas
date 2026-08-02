@@ -104,6 +104,7 @@ which is what makes the golden-corpus test suite possible.
 
 Further reading: [architecture overview](docs/architecture/overview.md) ·
 [domain model](docs/architecture/domain-model.md) ·
+[code intelligence](docs/architecture/code-intelligence.md) ·
 [decision records](docs/adr/)
 
 ## Installation
@@ -111,7 +112,7 @@ Further reading: [architecture overview](docs/architecture/overview.md) ·
 Requires Python 3.12 or newer.
 
 ```bash
-python -m venv .venv && .venv/Scripts/activate && pip install -e ".[dev]"
+python -m venv .venv && .venv/Scripts/activate && pip install -e ".[dev,parsing]"
 ```
 
 The core install has **zero runtime dependencies**. Everything heavier is opt-in:
@@ -163,8 +164,8 @@ before the next begins.
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 0 | Domain contracts, shared kernel, tooling | ✅ Complete |
-| 1 | Code intelligence — tree-sitter symbol table, semantic diff | Next |
-| 2 | Claim extraction — Markdown and docstrings | Planned |
+| 1 | Code intelligence — tree-sitter symbol table, semantic diff | ✅ Complete |
+| 2 | Claim extraction — Markdown and docstrings | Next |
 | 3 | Verification rule engine | Planned |
 | 4 | Persistence, API and **CLI** | Planned |
 | 5 | GitHub App — webhooks, check runs, review comments | Planned |
