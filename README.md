@@ -31,10 +31,10 @@ That output is the whole product thesis. Every field is derived from an abstract
 syntax tree, so every field can be defended.
 
 The `because:` line names the edit that made the sentence false, and it needs two
-revisions to compare. `veritas analyze` reads a working tree, which is one — so
-today it proves the contradiction and omits the cause. The line above is rendered
-by the engine and pinned by a test; a forge adapter is what will supply the diff
-behind it.
+revisions to compare. On a pull request it has them, and the same four fields
+arrive as a review comment. `veritas analyze` reads a working tree, which is one
+revision — so on the command line it still proves the contradiction and omits the
+cause ([debt 17](docs/progress.md#17-the-cli-cannot-compare-two-revisions--partly-closed-in-phase-5)).
 
 ## How it works
 
@@ -105,19 +105,22 @@ intentions ([`tests/test_architecture.py`](tests/test_architecture.py)):
 veritas.shared    leaf utilities; imports nothing from veritas
 veritas.core      domain models and ports; imports only veritas.shared
 veritas.analysis  the engine; imports core + shared, never adapters
-veritas.adapters  tree-sitter, GitHub, SQLite, LLM providers
+veritas.adapters  tree-sitter, git, GitHub, SQLite, LLM providers
 veritas.cli       the first production interface to the engine
 ```
 
 The consequence that matters: **the engine has no idea GitHub exists.** It runs
 against a local checkout with no network, no webhook tunnel and no database,
-which is what makes the golden-corpus test suite possible.
+which is what makes the golden-corpus test suite possible. The GitHub adapter
+calls `AnalysisPipeline` and renders what it returns — it cannot compute a
+finding, and a test proves it.
 
 Further reading: [architecture overview](docs/architecture/overview.md) ·
 [domain model](docs/architecture/domain-model.md) ·
 [code intelligence](docs/architecture/code-intelligence.md) ·
 [claim extraction](docs/architecture/claim-extraction.md) ·
 [verification](docs/architecture/verification.md) ·
+[GitHub workflow](docs/architecture/github-workflow.md) ·
 [decision records](docs/adr/)
 
 ## Installation
@@ -136,6 +139,9 @@ The core install has **zero runtime dependencies**. Everything heavier is opt-in
 | `service` | FastAPI, SQLAlchemy | Dashboard API and persistence |
 | `llm` | anthropic | Suggested fixes |
 | `embeddings` | sentence-transformers, torch (~2 GB) | Heuristic prose linking |
+
+The git and GitHub adapters need no extra: `subprocess`, `hmac`, `json` and
+`urllib` are all standard library. Reading a repository needs `git` on the path.
 
 `embeddings` is deliberately separable. A CI job that only wants deterministic
 verification should not download a deep-learning stack to get it
@@ -216,6 +222,56 @@ and one that needs to tell broken documentation from a broken tool tests for
 exactly `1`. Progress and logs go to standard error, so `--format json` leaves
 standard output holding one parseable document.
 
+## On a pull request
+
+This is where Veritas is meant to run, and the only place it has two revisions to
+compare — so it is the only place the `because:` line, and the two rules that
+need change evidence, work at all.
+
+```
+**V001-signature-mismatch** — verified broken · high
+
+Parameter timeout of mypkg.client.Client.fetch was renamed to timeout_s.
+
+- **Claim:** `client.fetch(url, timeout=30)`
+- **Evidence:** documented `timeout=30`, actual `timeout_s=60` at `src/mypkg/client.py:88`
+- **Reason:** `parameter_renamed: mypkg.client.Client.fetch.timeout` (`timeout` → `timeout_s`)
+```
+
+Four fields, every one read off a `Finding` the engine already decided. There is
+no branch in which Veritas writes a sentence of its own about your code.
+
+The check run is the gate, and its conclusion is the same policy as the exit
+code: a proven break fails it, and nothing else can. `LIKELY_STALE` never blocks,
+there is no severity threshold, and an analysis that could not finish reports
+`cancelled` rather than `failure` — "I could not read the repository" and "your
+documentation is wrong" have different owners.
+
+Every comment ends with a hidden fingerprint marker, and that marker is the only
+thing the bot recognises as its own. **A comment without one is never edited,
+never deleted, never counted** — so a reply from a human is safe by construction.
+Because `Finding.fingerprint` excludes line numbers, a rebase or an edit above
+the line does not produce a second copy: a finding is commented on once, and a
+second push is silent.
+
+One honest limit. GitHub accepts an inline comment only on a line inside a diff
+hunk — and Veritas' central case, code changed and documentation elsewhere went
+stale, is documentation the diff never touched. Those findings go into the
+check-run summary in full rather than being dropped
+([debt 25](docs/progress.md#25-the-common-case-gets-a-summary-not-a-comment--unscheduled)).
+
+**Reading the repository.** `GitSourceProvider` reads a checkout that already
+exists — the one your CI checkout step produced. Veritas never clones, never
+fetches and holds no credentials for your code. The number of `git` processes it
+spends is constant in the size of the repository — six, whether that repository
+has ten files or ten thousand — because one `cat-file --batch` streams every blob
+at both revisions instead of a process per file.
+
+What is deliberately absent: no HTTP server (the receiver takes headers and bytes
+and returns a decision, so it mounts anywhere), and no App JWT minting — a
+credential is injected, which is what a GitHub Actions job already has
+([ADR 0008](docs/adr/0008-github-workflow-integration.md)).
+
 ## Development
 
 ```bash
@@ -255,15 +311,20 @@ before the next begins.
 | 1 | Code intelligence — tree-sitter symbol table, semantic diff | ✅ Complete |
 | 2 | Claim extraction — Markdown and docstrings | ✅ Complete |
 | 3 | Verification rule engine | ✅ Complete |
-| 4 | **CLI and reporting** | ✅ Complete |
-| 5 | GitHub App — webhooks, check runs, review comments | Planned |
-| 6 | Dashboard | Planned |
+| 4 | CLI and reporting | ✅ Complete |
+| 5 | **Developer workflow — git, webhooks, check runs, review comments** | ✅ Complete |
+| 6 | Dashboard, persistence and API | Planned |
 | 7 | Suggested fixes, hardening | Planned |
 
-Phase 4 shipped the CLI alone. Persistence and the HTTP API moved to phase 5,
-beside the forge adapter that is their first real consumer — building a store
-before anything needs to read from one is how a schema gets designed against
-nobody's requirements.
+Phase 5 added one thing to the engine — an optional base revision on
+`AnalysisPipeline.run` — and everything else outside it. With `base_revision=None`
+the analysis is byte-identical to phase 4's, which is how the CLI's snapshots came
+through the phase unchanged.
+
+Persistence and the HTTP API moved again, to phase 6. They were meant to land
+beside the forge adapter as their first consumer; the forge adapter turned out not
+to need a store, and a schema designed against nobody's requirements is still
+worse than no schema.
 
 Python first, and deliberately deep. A shallow adapter for five languages
 produces shallow findings in all five; `LanguageAdapter` is the seam that makes

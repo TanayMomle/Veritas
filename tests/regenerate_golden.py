@@ -20,6 +20,14 @@ from tests.cli import (
     write_snapshot,
 )
 from tests.documents import kitchen_sink_claims, near_miss_claims
+from tests.github import (
+    CHECK_RUN_SNAPSHOT,
+    COMMENT_SNAPSHOT,
+    golden_outcome,
+    removed_constant,
+    renamed_parameter,
+)
+from tests.github import write_snapshot as write_github_snapshot
 from tests.golden import (
     DOCS_GOLDEN_ROOT,
     VERIFICATION_GOLDEN_ROOT,
@@ -32,6 +40,8 @@ from tests.golden import (
 )
 from tests.parsing import fixture_table
 from tests.verification import guide_findings, hazards_findings
+from veritas.adapters.github.checks import CheckRunRenderer
+from veritas.adapters.github.review import body_for
 from veritas.analysis.code import SemanticDiffer
 from veritas.cli.options import AnalyzeOptions, Verbosity
 from veritas.cli.render import renderer_for
@@ -73,6 +83,15 @@ def main() -> int:
     write_snapshot(REPORT_TEXT_SNAPSHOT, renderer_for(text_options).render(outcome))
     write_snapshot(REPORT_JSON_SNAPSHOT, JsonRenderer().render(outcome))
 
+    write_github_snapshot(COMMENT_SNAPSHOT, body_for(renamed_parameter()))
+    check_run = CheckRunRenderer().completed(
+        golden_outcome(), "b" * 40, uncommented=(removed_constant(),)
+    )
+    write_github_snapshot(
+        CHECK_RUN_SNAPSHOT,
+        f"{check_run.title}\n\n{check_run.summary}\n\n{check_run.text}\n",
+    )
+
     sys.stdout.write(f"wrote {SYMBOLS_SNAPSHOT} ({len(base)} symbols)\n")
     sys.stdout.write(f"wrote {CHANGES_SNAPSHOT}\n")
     sys.stdout.write(f"wrote {CLAIMS_SNAPSHOT} ({len(claims.claims)} claims)\n")
@@ -87,6 +106,7 @@ def main() -> int:
         f"wrote {REPORT_TEXT_SNAPSHOT} and {REPORT_JSON_SNAPSHOT} "
         f"({len(outcome.report)} findings, {len(outcome.diagnostics)} diagnostics)\n"
     )
+    sys.stdout.write(f"wrote {COMMENT_SNAPSHOT} and {CHECK_RUN_SNAPSHOT}\n")
     return 0
 
 

@@ -119,3 +119,85 @@ def test_every_declared_layer_exists():
     present = {layer for _, layer in MODULES}
     unknown = present - set(ALLOWED_IMPORTS)
     assert not unknown, f"undeclared layers found in src/veritas: {sorted(unknown)}"
+
+
+GITHUB_ROOT = SOURCE_ROOT / "adapters" / "github"
+
+#: Engines the GitHub adapter may not reach into. Importing either would let it
+#: build a symbol table, run a rule or construct an ``Outcome`` - which is how a
+#: forge adapter grows a second, divergent copy of the product.
+FORBIDDEN_IN_GITHUB: frozenset[str] = frozenset(
+    {
+        "veritas.analysis.verification",
+        "veritas.analysis.code",
+        "veritas.analysis.docs",
+    }
+)
+
+
+def github_modules() -> list[Path]:
+    """Return every module of the GitHub adapter."""
+    return sorted(GITHUB_ROOT.rglob("*.py"))
+
+
+def imported_modules(path: Path) -> set[str]:
+    """Return the fully qualified Veritas modules ``path`` imports from."""
+    tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+    modules: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            modules.add(node.module)
+        elif isinstance(node, ast.Import):
+            modules.update(alias.name for alias in node.names)
+    return modules
+
+
+def test_the_github_adapter_exists():
+    assert github_modules(), "the GitHub adapter was not found; the source root is wrong"
+
+
+def test_the_github_adapter_never_derives_a_finding():
+    """The adapter publishes findings. It may not be able to compute one.
+
+    Every field of every comment is read off a ``Finding`` the engine already
+    decided. An adapter that could import the rule engine could decide one
+    itself, and the two would disagree on the run where it mattered.
+    """
+    for path in github_modules():
+        reached = imported_modules(path)
+        violations = sorted(
+            module
+            for module in reached
+            if any(module == root or module.startswith(f"{root}.") for root in FORBIDDEN_IN_GITHUB)
+        )
+        assert not violations, (
+            f"{path.name} imports {violations}; the GitHub adapter renders findings, "
+            f"it does not compute them"
+        )
+
+
+def test_the_github_workflow_runs_the_pipeline_rather_than_the_stages():
+    """The workflow must reach the engine through ``AnalysisPipeline.run``.
+
+    Sequencing is the engine's job (``docs/adr/0007-cli-report-surface.md``).
+    A workflow that called the indexer, the differ and the engine itself would
+    be a second pipeline, and the claim that no consumer re-derives anything
+    would quietly become false.
+    """
+    path = GITHUB_ROOT / "workflow.py"
+    source = path.read_text(encoding="utf-8")
+    tree = ast.parse(source, filename=str(path))
+
+    assert "veritas.analysis.pipeline" in imported_modules(path), (
+        "the workflow does not import the pipeline"
+    )
+    calls = {
+        node.func.attr
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+    }
+    assert "run" in calls, "the workflow never calls AnalysisPipeline.run"
+    for stage in ("index", "verify", "diff", "extract"):
+        assert stage not in calls, (
+            f"the workflow calls .{stage}() directly; stages belong to AnalysisPipeline"
+        )

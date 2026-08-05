@@ -12,8 +12,8 @@ before the next begins.
 | 2 | Claim extraction — Markdown and docstrings | ✅ Complete | `706c200` |
 | 3 | Verification rule engine | ✅ Complete | `035a5ac` |
 | 4 | CLI and reporting | ✅ Complete | `499a39e` |
-| 5 | GitHub App, persistence and API | Planned | — |
-| 6 | Dashboard | Planned | — |
+| 5 | Developer workflow — git, webhooks, check runs, review comments | ✅ Complete | — |
+| 6 | Dashboard, persistence and API | Planned | — |
 | 7 | Suggested fixes, hardening | Planned | — |
 
 A completed phase is **frozen**: it changes only for a critical engineering
@@ -131,6 +131,53 @@ below with what it costs while it is missing. None is to be closed
 opportunistically inside another phase's work, and none of the performance items
 is to be acted on without a measurement first.
 
+### Phase 5 — what landed
+
+Veritas runs on a pull request. A webhook is verified, two revisions are read
+from a checkout, `AnalysisPipeline` is **called**, and its findings are published
+as review comments and a check run. Nothing in `veritas.adapters.github` verifies,
+extracts, compares text or computes a finding — enforced by two new architecture
+tests rather than by convention.
+
+**The engine gained one thing, and it is the reason the phase exists.**
+`AnalysisPipeline.run` takes an optional `base_revision`; given one it indexes
+both revisions and hands the `ChangeSet` to the context. `V006` and `V008` can
+now reach a verdict, and every other finding can name the edit that caused it —
+the `because:` line the README leads with, unreachable from any surface until
+now. Given none, the full scan is byte-identical: every snapshot in the
+repository regenerated without a diff.
+
+`GitSourceProvider` is the version-control adapter debt item 17 was waiting for.
+It reads a checkout and never produces one — no clone, no fetch, no credentials —
+and the number of git processes it spends is **constant in the size of the
+repository** (six), because one long-lived `cat-file --batch` replaces a process
+per file.
+
+Two properties carry the workflow's trust. Only comments carrying a
+`<!-- veritas:fingerprint:… -->` marker are ever created, updated or suppressed,
+so a human's comment is invisible to every code path that could change one. And
+`Finding.fingerprint` excludes line numbers, so a second push comments once.
+
+The scope also changed: **persistence and the HTTP API moved to phase 6.** They
+were bundled here and neither has a consumer; the forge adapter turned out to
+need no store, and a schema designed against nobody's requirements is still worse
+than no schema.
+
+Two snapshots under `tests/fixtures/github/` pin the surface — one comment, one
+check run.
+
+Details: [GitHub workflow](architecture/github-workflow.md) ·
+[ADR 0008](adr/0008-github-workflow-integration.md)
+
+Phase 5 is **frozen**. Eight items were named during its review and deliberately
+not done: inline comments for findings outside the diff (25), App JWT minting
+(26), repository acquisition (27), the duplicated conclusion policy and Markdown
+renderer (28), indexing cost on a large pull request (29), the hand-written diff
+parser (30), delivery atomicity (31), and configuration-driven workflow options
+(32). Each is in the register below with what it costs while it is missing. None
+is to be closed opportunistically inside another phase's work, and **neither
+performance item is to be acted on without a measurement first**.
+
 ## Technical debt
 
 Known, deliberate, and deferred. Each entry names what is missing, what it costs
@@ -156,6 +203,15 @@ the report alone and losing the record of what could not be checked.
 `ReportStore.save` takes a report, so persisted reports will not carry
 diagnostics. Revisit when a store exists and a second consumer needs them — the
 move will be cheaper to argue with two callers than with none.
+
+*Phase 5 supplied the second caller.* `PullRequestPublisher` takes an
+`AnalysisOutcome` and deliberately does **not** implement `ReportPublisher`: a
+check-run summary that omitted "three files failed to parse" would report a clean
+bill of health over a repository nobody read. So `ReportPublisher` now has two
+would-be implementers and no actual one, which is the strongest argument yet for
+changing it — and the change is still a phase 0 edit, so it waits for the phase
+that also implements a store ([ADR 0008](adr/0008-github-workflow-integration.md)
+§2).
 
 ### 2. Grammar node vocabulary is duplicated — *a grammar bump, or a second language*
 
@@ -334,19 +390,22 @@ prints the exact count of every verdict beside them; `--verbose` lists all of
 them; `--quiet` lists only findings. The counts are never suppressed at any
 verbosity, and the JSON document is never filtered at all.
 
-### 17. The CLI cannot compare two revisions — *phase 5*
+### 17. The CLI cannot compare two revisions — *partly closed in phase 5*
 
-`LocalSourceProvider.changed_paths` refuses, so every CLI run is a full scan.
-Nothing renders a `because:` line, `V006` and `V008` prove nothing, and the
-headline output in the README is produced by the engine rather than by the
-command.
+The version-control adapter now exists. `GitSourceProvider` reads any revision a
+repository holds and answers `changed_paths`, `AnalysisPipeline.run` takes a
+`base_revision`, and the GitHub workflow uses both — so `V006`, `V008` and the
+`because:` line are reachable on a pull request.
 
-*Cost until then:* recall on a local run is lower than the engine's ceiling, and
-the one field that names the author's actual edit is unreachable from the surface
-most people will use first. Closing it means a version-control adapter — a
-subprocess or a git library, a revision-parsing dialect, and a second failure
-mode in the layer that decides what the oracle is built from. It belongs beside
-the forge adapter, not bolted onto the file walker.
+*What remains:* **the CLI still cannot.** `veritas analyze` builds a
+`LocalSourceProvider` and passes no base, so every command-line run is still a
+full scan and the headline output in the README is still produced by the engine
+rather than by the command. Closing it is now small — a `--base` option, and
+`build_provider` choosing `GitSourceProvider` when the path is a repository — but
+it is a change to a frozen phase 4 surface with its own decisions in it: what
+`--base` means when the working tree is dirty, and whether a directory that is
+not a git repository should fail or fall back. Deliberately left for the phase
+that owns the CLI again.
 
 ### 18. `analysis_timeout_seconds` is still unenforced — *unscheduled*
 
@@ -370,16 +429,16 @@ that wants shared settings commits an environment file rather than a
 `veritas.toml`. Neither is free to reverse once scripts depend on the format,
 which is the argument for deciding late rather than early.
 
-### 20. The repository is named after a directory — *phase 5*
+### 20. The repository is named after a directory — *partly closed in phase 5*
 
-`AnalysisTarget.repository` comes from the resolved directory name, and there is
-no `--repository` flag. `veritas analyze .` inside a checkout called `work`
-produces a report identified as `work`.
+`GitSourceProvider` takes an `identifier`, and the GitHub workflow passes
+`owner/name` from the webhook payload, so a report produced on a pull request is
+attributed correctly.
 
-*Cost until then:* a JSON report is harder to attribute than it looks, which
-matters the moment two runs are stored together. Closing it is one option and one
-line — deliberately deferred to the phase where a store or a forge supplies the
-real identity, so the flag is designed against a consumer rather than a guess.
+*What remains:* the CLI still has no `--repository` flag, so `veritas analyze .`
+inside a checkout called `work` still produces a report identified as `work`. It
+is one option and one line, and it belongs with debt 17 in the phase that reopens
+the CLI.
 
 ### 21. `--include` matches a string prefix, not a path prefix — *unscheduled*
 
@@ -426,7 +485,121 @@ does not: the newer formatter would rewrite files across phases 0 to 3.
 *Cost until then:* formatting is not actually enforced, and whichever version
 runs first decides the diff. Fixing it means bumping the pin and reformatting the
 tree in one commit that touches frozen phases, which is a decision rather than a
-cleanup. **Nothing in phase 3 reformatted a frozen file.**
+cleanup. **Nothing in phase 3 or phase 5 reformatted a frozen file.**
+
+### 25. The common case gets a summary, not a comment — *unscheduled*
+
+GitHub accepts an inline review comment only on a line inside a diff hunk, and
+rejecting one rejects the whole review. Veritas exists for *code changed,
+documentation elsewhere became stale* — and that documentation is, by definition,
+outside the diff. So the product's central case reaches a reviewer as an entry in
+the check-run summary, while the comment surface serves the narrower case where
+the author edited the sentence and left something stale in it.
+
+*Cost today:* nothing is dropped — `_partition` sends every such finding to the
+check run and a test asserts it — but a summary is read less than a comment, and
+a finding nobody reads is close to a finding nobody has. Closing it means a
+second surface: a top-level issue comment carrying the findings outside the diff,
+with its own idempotency problem and its own way of becoming noise. That is a
+decision about how loud Veritas should be, and it deserves its own record rather
+than being added because it is easy.
+
+### 26. The App cannot authenticate as an App — *unscheduled*
+
+`TokenProvider` is the seam and `StaticTokenProvider` is the only implementation.
+A real GitHub App signs a JWT with an RSA private key and exchanges it for an
+installation token, which needs a cryptography dependency and a network round
+trip.
+
+*Cost until then:* Veritas runs as whatever `GITHUB_TOKEN` or personal access
+token it is given, so it cannot serve several installations and its comments are
+attributed to a user rather than to an App. Every other part of the App shape —
+webhook, check runs, installation id on the target — is present and waiting for
+it. Deliberately absent rather than half-built: the exchange cannot be exercised
+by any test that does not hit GitHub.
+
+### 27. Veritas cannot obtain a repository — *unscheduled*
+
+`GitSourceProvider` reads a checkout that already exists. Nothing clones,
+fetches, or handles a revision the local repository has never seen.
+
+*Cost until then:* correct and sufficient for a CI job, where the checkout step
+already ran; insufficient for a hosted App, which must fetch before it can read
+and needs the credentials to do so. That is where the network failure modes, the
+disk budget and the cache-eviction policy all live, and none of them can be
+designed against a deployment that does not exist yet.
+
+### 28. Two conclusion policies and two renderers exist — *unscheduled*
+
+`checks.conclusion_for` and `cli.commands.analyze._exit_code` are the same
+policy written twice; `github.review` and `cli.render.text` render the same four
+fields twice. The layer rule is why: `veritas.adapters` may not import
+`veritas.cli`.
+
+*Cost until then:* less than it looks, and it is measured rather than asserted.
+Both policies read `AnalysisReport.broken` and nothing else, and
+`test_it_agrees_with_the_exit_code_on_every_report` runs them side by side over
+the same reports. The renderers duplicate a *layout*, never a decision — no
+verdict, severity, count, ordering or fingerprint is recomputed, which an
+architecture test enforces. The honest fix is a shared presentation module below
+both, and it is not worth a new layer for two consumers. Revisit at three.
+
+### 29. A pull request indexes the whole repository twice — *unscheduled*
+
+Base and head are both indexed in full, whatever the diff touched. A three-file
+pull request on a monorepo pays for every file, twice.
+
+*Cost until then:* unmeasured, which is the point — this is debt 7's territory
+and the first step is a benchmark, not a rewrite. Note that the obvious fix is
+**wrong**: bounding the index by `changed_paths` changes answers, because a claim
+about an untouched file still needs that file's symbol. What is safe is narrower
+— skipping the base pass entirely when the diff contains no file any language
+adapter claims — and it is not worth writing before a measurement says it
+matters.
+
+### 30. A hand-written diff parser exists — *unscheduled*
+
+`GitSourceProvider.changed_lines` reads `+++ b/<path>` and `@@ -a,b +c,d @@` out
+of `git diff --unified=0`. It exists because a review comment must land inside a
+hunk and bounding by file alone gets the whole review rejected (debt 25's
+neighbour, and the reason `changed_paths` is not enough).
+
+*Cost until then:* it is a parser for a format git documents but does not
+version. Every shape it fails to recognise contributes nothing, so a change to
+the output costs comments rather than producing wrong ones — the same asymmetry
+the rest of the system is built on. Closing it means either
+`git diff --raw`-plus-per-file parsing (more processes) or a dependency, and
+neither is worth it for two regular expressions.
+
+### 31. Delivery is not atomic — *unscheduled*
+
+`PullRequestPublisher.publish` posts comments and then creates the check run. A
+failure between the two leaves comments on the pull request and no check.
+
+*Cost today:* small and self-correcting. The next push re-runs the analysis, the
+fingerprints match what is already there, nothing is duplicated, and a check run
+is created. The ordering is deliberate — the check run is what a merge gate reads,
+so it is written last, when everything it reports on has landed. A genuine fix
+needs idempotency keys the API does not offer for reviews, so this is a limit to
+know about rather than a bug to fix.
+
+### 32. The workflow has no configuration — *unscheduled*
+
+Three switches exist in code and nothing sets any of them.
+`CheckRunRenderer.gating` decides whether a proven break fails the check and is
+always `True`; `PullRequestWorkflow.prefixes` restricts the analysis and is
+always empty; `HttpGitHubClient.api_root` points at GitHub Enterprise and is
+always `api.github.com`. There is no `VERITAS_*` setting for any of them, and
+nothing per-repository — no `veritas.toml`, no ignore list, no severity policy.
+
+*Cost today:* `neutral` is a tested code path with no caller, which is worse than
+either wiring it or deleting it. A repository that wants Veritas to report
+without gating cannot ask for it, and a monorepo that wants one subtree analysed
+cannot say so. Closing it is not a matter of adding settings: it reopens debt 19
+(there is still no configuration file, deliberately) and it has to decide whether
+policy lives in the environment, in the repository being analysed, or in the App
+installation — three different trust models, because a setting read from the
+analysed repository is a setting the author of a pull request can change.
 
 ## Conventions
 
@@ -435,6 +608,7 @@ cleanup. **Nothing in phase 3 reformatted a frozen file.**
 - Golden snapshots regenerate with
   `.venv/Scripts/python -m tests.regenerate_golden` — then the diff is read
   before it is committed. That includes the two CLI renderings under
-  `tests/fixtures/cli/`.
+  `tests/fixtures/cli/` and the two GitHub renderings under
+  `tests/fixtures/github/`.
 - Adding a debt entry is cheaper than carrying an undocumented gap. Removing one
   requires the work, not a rewrite of the entry.

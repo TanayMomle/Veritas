@@ -41,6 +41,11 @@ class DiagnosticCode(StrEnum):
     #: Documentation asserted something about a symbol it never named, and no
     #: symbol could be attributed deterministically. The claim was not invented.
     CLAIM_SUBJECT_UNKNOWN = "claim_subject_unknown"
+    #: The base revision of a comparison was indexed incompletely, so the diff
+    #: that explains a contradiction may be missing changes. Reported once per
+    #: run rather than per file: a base failure does not reduce coverage of the
+    #: answer - verdicts rest on the head table - it weakens the explanation.
+    BASE_REVISION_DEGRADED = "base_revision_degraded"
 
 
 @dataclass(frozen=True, slots=True)

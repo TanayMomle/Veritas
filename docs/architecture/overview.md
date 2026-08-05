@@ -91,6 +91,15 @@ than in an entry point precisely so that the CLI, the API and the GitHub adapter
 share one sequence instead of three. What each of them supplies is the *parts*:
 which language adapters, which document sources, which rules.
 
+`run` takes an optional `base_revision`. Given one it indexes both revisions and
+compares them, so stage 3 happens and the `ChangeSet` reaches the context; given
+none it is the full scan it always was, byte for byte. Documentation is read at
+head either way — a base revision is never a source of claims, only of
+explanations. The base pass's own diagnostics are reported as a single
+`BASE_REVISION_DEGRADED` rather than merged, because a file that failed to parse
+at base weakens the *diff*, not the coverage of the answer
+([ADR 0008](../adr/0008-github-workflow-integration.md)).
+
 Diagnostics ride beside the report rather than inside it, because `Diagnostic`
 belongs to `veritas.analysis` and `AnalysisReport` to `veritas.core`, which may
 not import upwards. A consumer that takes only the report loses the record of
@@ -117,6 +126,18 @@ would be the first runtime dependency Veritas has.
 a directory on disk. It answers to one revision token, `WORKTREE`, and refuses
 `changed_paths`: reconstructing a base revision needs a version-control adapter,
 so a CLI run is always a full scan, with the recall cost ADR 0006 documents.
+
+`GitSourceProvider` (`veritas.adapters.git`) is that version-control adapter. It
+reads any revision a repository on disk holds and can say what changed between
+two, which is what makes `V006`, `V008` and the `because:` line reachable. It
+spends three git processes on an analysis regardless of repository size, and it
+never clones or fetches — obtaining a checkout is somebody else's job.
+
+The **GitHub adapter** (`veritas.adapters.github`) is the second production
+interface: webhook in, review and check run out. It calls `AnalysisPipeline.run`
+and renders what came back; it computes nothing. Both properties are enforced by
+`tests/test_architecture.py`. Details:
+[GitHub workflow](github-workflow.md).
 
 ## Why the seams are where they are
 
@@ -152,6 +173,9 @@ Enforced by construction, not by convention:
 | An ambiguous symbol reference yields every candidate, never a guess | `SymbolTable.resolve` |
 | Inner layers cannot import outer ones | `tests/test_architecture.py` |
 | The CLI has no third-party dependency | `tests/test_architecture.py` |
+| The GitHub adapter cannot compute a finding | `tests/test_architecture.py` |
+| The GitHub workflow reaches the engine only via `AnalysisPipeline.run` | `tests/test_architecture.py` |
+| A GitHub comment without a Veritas fingerprint marker is never modified | `github/publisher.py::_ours` |
 | Exit code 1 means broken documentation; ≥ 2 means no answer | `veritas.cli.exits` |
 
 ## Deliberate boundaries
@@ -176,4 +200,7 @@ Enforced by construction, not by convention:
 - [Verification](verification.md) — stage 5 in detail: what each rule can prove,
   the three guards that make it safe, and the taxonomy of everything it declines
   to answer
+- [GitHub workflow](github-workflow.md) — stage 7 in detail: how a pull request
+  becomes a review, how a repository is read, and the honest limit of an inline
+  comment
 - [Decision records](../adr/) — why each of these choices was made
