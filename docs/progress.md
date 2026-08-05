@@ -11,7 +11,7 @@ before the next begins.
 | 1 | Code intelligence — symbol table, semantic diff | ✅ Complete | `752b6db` |
 | 2 | Claim extraction — Markdown and docstrings | ✅ Complete | `706c200` |
 | 3 | Verification rule engine | ✅ Complete | `035a5ac` |
-| 4 | CLI and reporting | ✅ Complete | — |
+| 4 | CLI and reporting | ✅ Complete | `499a39e` |
 | 5 | GitHub App, persistence and API | Planned | — |
 | 6 | Dashboard | Planned | — |
 | 7 | Suggested fixes, hardening | Planned | — |
