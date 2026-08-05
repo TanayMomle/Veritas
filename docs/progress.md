@@ -12,7 +12,7 @@ before the next begins.
 | 2 | Claim extraction — Markdown and docstrings | ✅ Complete | `706c200` |
 | 3 | Verification rule engine | ✅ Complete | `035a5ac` |
 | 4 | CLI and reporting | ✅ Complete | `499a39e` |
-| 5 | Developer workflow — git, webhooks, check runs, review comments | ✅ Complete | — |
+| 5 | Developer workflow — git, webhooks, check runs, review comments | ✅ Complete | `1c81dea` |
 | 6 | Dashboard, persistence and API | Planned | — |
 | 7 | Suggested fixes, hardening | Planned | — |
 
