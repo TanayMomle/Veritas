@@ -11,8 +11,8 @@ before the next begins.
 | 1 | Code intelligence — symbol table, semantic diff | ✅ Complete | `752b6db` |
 | 2 | Claim extraction — Markdown and docstrings | ✅ Complete | `706c200` |
 | 3 | Verification rule engine | ✅ Complete | `035a5ac` |
-| 4 | Persistence, API and CLI | Next | — |
-| 5 | GitHub App — webhooks, check runs, review comments | Planned | — |
+| 4 | CLI and reporting | ✅ Complete | — |
+| 5 | GitHub App, persistence and API | Planned | — |
 | 6 | Dashboard | Planned | — |
 | 7 | Suggested fixes, hardening | Planned | — |
 
@@ -91,6 +91,46 @@ Details: [verification](architecture/verification.md) ·
 
 Phase 3 is **frozen**.
 
+### Phase 4 — what landed
+
+The engine has a reader. `veritas analyze <path>` indexes a directory, extracts
+its documentation, verifies every claim and renders the result — offline, with no
+database, no forge and no runtime dependency, which is the property
+[ADR 0002](adr/0002-hexagonal-architecture.md) built the CLI first to prove.
+
+Three new pieces, and only one of them contains any reasoning. `LocalSourceProvider`
+satisfies `SourceProvider` from a working tree and refuses to invent a second
+revision. `AnalysisPipeline` runs the stages in order and folds their output into
+an `AnalysisOutcome`. Everything under `veritas.cli` is composition, rendering and
+one decision — the exit code — read off `AnalysisReport.broken`.
+
+**Diagnostics travel beside the report rather than inside it.** Debt item 1 asked
+for a field on `AnalysisReport`; the dependency rule forbids it, because
+`Diagnostic` is an analysis type and the report is a core one. Moving the type
+into the core would rewrite three frozen phases for one caller, so the pipeline
+returns both instead. Argued in [ADR 0007](adr/0007-cli-report-surface.md), with
+the cost recorded below.
+
+The scope also changed: **persistence and the HTTP API moved to phase 5**. Both
+were bundled with the CLI in the original plan and neither has a consumer until a
+forge adapter exists; a schema designed against nobody's requirements is worse
+than no schema.
+
+Two snapshots under `tests/fixtures/cli/` pin the surface — one per format, over a
+fixture repository that breaks four claims, abstains on two, agrees with six and
+fails to parse one file.
+
+Details: [architecture overview](architecture/overview.md#entry-points) ·
+[ADR 0007](adr/0007-cli-report-surface.md)
+
+Phase 4 is **frozen**. Six pieces of work were named during its review and
+deliberately not done: revision comparison (17), timeout enforcement (18),
+configuration-file support and colourised output (19), pipeline wiring
+consolidation (22), and serialisation consolidation (23). Each is in the register
+below with what it costs while it is missing. None is to be closed
+opportunistically inside another phase's work, and none of the performance items
+is to be acted on without a measurement first.
+
 ## Technical debt
 
 Known, deliberate, and deferred. Each entry names what is missing, what it costs
@@ -102,15 +142,20 @@ reasoning rather than rediscovering the gap.
 performance item exists because there is no measurement; the fix is to measure,
 not to tune.
 
-### 1. `AnalysisReport` carries no diagnostics — *phase 4*
+### 1. ~~`AnalysisReport` carries no diagnostics~~ — *answered in phase 4, not closed*
 
-`SymbolIndexer` produces `Diagnostic`s and `IndexResult` carries them, but
-`AnalysisReport` has no channel for one, so nothing surfaces them to a reader
-yet. Adding the field is a change to a frozen phase 0 model and needs its own
-decision, taken when the pipeline that assembles a report exists.
+Answered by `AnalysisOutcome`, which carries the report and the diagnostics side
+by side. The field this entry originally asked for cannot exist: `Diagnostic`
+lives in `veritas.analysis` and `AnalysisReport` in `veritas.core`, and the
+dependency rule forbids the import. Adding it means moving the type into the
+core, which rewrites three frozen phases to serve one caller
+([ADR 0007](adr/0007-cli-report-surface.md)).
 
-*Cost until then:* a caller that ignores `IndexResult.diagnostics` still gets a
-silent gap — the exact failure `Diagnostic` was introduced to prevent.
+*What remains:* nothing in the type system stops a future consumer from taking
+the report alone and losing the record of what could not be checked.
+`ReportStore.save` takes a report, so persisted reports will not carry
+diagnostics. Revisit when a store exists and a second consumer needs them — the
+move will be cheaper to argue with two callers than with none.
 
 ### 2. Grammar node vocabulary is duplicated — *a grammar bump, or a second language*
 
@@ -281,17 +326,98 @@ is the one place in phase 3 where a formatting difference can reach a verdict,
 and it is the first thing to revisit if a false positive is ever reported against
 this rule.
 
-### 16. `UNVERIFIABLE` has no presentation filter — *phase 4*
+### 16. ~~`UNVERIFIABLE` has no presentation filter~~ — *closed in phase 4*
 
-The engine emits a finding for every claim, and on real documentation the
-abstentions outnumber everything else. `VerificationResult` partitions by verdict
-and `Finding.is_actionable` exists, but nothing yet decides what a reader sees.
+Closed in `veritas.cli.render.text`, in the surface that has a reader rather than
+in the engine. The default view lists the findings that ask a human to act and
+prints the exact count of every verdict beside them; `--verbose` lists all of
+them; `--quiet` lists only findings. The counts are never suppressed at any
+verbosity, and the JSON document is never filtered at all.
 
-*Cost until then:* a caller that renders every finding produces a wall of
-abstentions. The counters and the partition are there; choosing the default
-belongs with the surface that has a reader.
+### 17. The CLI cannot compare two revisions — *phase 5*
 
-### 17. Local `ruff` and the pinned `ruff` disagree — *unscheduled, pre-existing*
+`LocalSourceProvider.changed_paths` refuses, so every CLI run is a full scan.
+Nothing renders a `because:` line, `V006` and `V008` prove nothing, and the
+headline output in the README is produced by the engine rather than by the
+command.
+
+*Cost until then:* recall on a local run is lower than the engine's ceiling, and
+the one field that names the author's actual edit is unreachable from the surface
+most people will use first. Closing it means a version-control adapter — a
+subprocess or a git library, a revision-parsing dialect, and a second failure
+mode in the layer that decides what the oracle is built from. It belongs beside
+the forge adapter, not bolted onto the file walker.
+
+### 18. `analysis_timeout_seconds` is still unenforced — *unscheduled*
+
+The CLI reads `max_file_bytes` and ignores the timeout, exactly as every other
+caller does. Enforcing a wall-clock bound in-process needs threads or signals, and
+neither belongs in a phase that has no measurement to justify a budget (debt 7).
+
+*Cost until then:* the only bound on a pathological repository is still the file
+ceiling, and a user's only recourse is `Ctrl-C` — which exits 130 cleanly, and is
+the reason that code exists.
+
+### 19. Renderers have no colour and the CLI has no configuration file — *unscheduled*
+
+Output is identical piped or not, and every setting is an environment variable.
+Both were choices to add less: colour is a second rendering axis that would make
+the snapshot tests weaker, and a config file is a second source of truth beside
+`VERITAS_*`.
+
+*Cost until then:* a long report is harder to scan than it could be, and a team
+that wants shared settings commits an environment file rather than a
+`veritas.toml`. Neither is free to reverse once scripts depend on the format,
+which is the argument for deciding late rather than early.
+
+### 20. The repository is named after a directory — *phase 5*
+
+`AnalysisTarget.repository` comes from the resolved directory name, and there is
+no `--repository` flag. `veritas analyze .` inside a checkout called `work`
+produces a report identified as `work`.
+
+*Cost until then:* a JSON report is harder to attribute than it looks, which
+matters the moment two runs are stored together. Closing it is one option and one
+line — deliberately deferred to the phase where a store or a forge supplies the
+real identity, so the flag is designed against a consumer rather than a guess.
+
+### 21. `--include` matches a string prefix, not a path prefix — *unscheduled*
+
+`--include src` also matches `srcgen/`, because both this provider and the
+in-memory fake implement the port's `prefixes` argument as `str.startswith`.
+
+*Cost today:* an over-broad selection is analysed, never a wrong verdict — every
+finding still cites the file it came from. Fixing it means changing the port's
+contract for every implementation at once, which is a phase 0 decision rather
+than a CLI one.
+
+### 22. Two wirings of the same pipeline exist — *unscheduled*
+
+`veritas.cli.wiring` composes the adapters, extractors and rules for a real run;
+`tests/verification.py::build_context` composes most of the same set to build an
+`AnalysisContext` for the rule tests. They can drift: a rule added to
+`DEFAULT_RULES` reaches both, but a new extractor reaches only the one that names
+it.
+
+*Cost until then:* a corpus test could pass against a wiring no user has. The
+test helpers were not changed to route through `AnalysisPipeline` because they
+predate it and belong to frozen phases; the honest fix is a single shared
+composition root that both use, taken when a third caller makes it worth the
+churn.
+
+### 23. Two serialisation shapes exist — *unscheduled*
+
+`tests/golden.py` serialises symbols, claims and findings for the snapshots;
+`veritas.cli.render.json_report` serialises a whole outcome as the product's wire
+format. They describe overlapping objects in different shapes, and a reader will
+assume they agree.
+
+*Cost until then:* nothing today — the snapshot serialiser exists to fail when
+the engine changes, and the wire format exists to be consumed, so coupling them
+would make a phase 3 regression net depend on a phase 4 format decision. Revisit
+if a second product consumer needs the snapshot shape, or the reverse.
+
+### 24. Local `ruff` and the pinned `ruff` disagree — *unscheduled, pre-existing*
 
 `.pre-commit-config.yaml` pins `ruff-pre-commit` at `v0.8.4`; the development
 virtualenv has 0.16.1. `ruff check` passes under both. `ruff format --check`
@@ -308,6 +434,7 @@ cleanup. **Nothing in phase 3 reformatted a frozen file.**
   pass before a phase is called complete; coverage floor is 90%.
 - Golden snapshots regenerate with
   `.venv/Scripts/python -m tests.regenerate_golden` — then the diff is read
-  before it is committed.
+  before it is committed. That includes the two CLI renderings under
+  `tests/fixtures/cli/`.
 - Adding a debt entry is cheaper than carrying an undocumented gap. Removing one
   requires the work, not a rewrite of the entry.

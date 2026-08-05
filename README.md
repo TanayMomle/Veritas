@@ -21,14 +21,20 @@ endpoint in your API guide no longer exists.
 It runs on a pull request, before the stale documentation ships.
 
 ```
-README.md:42  V001-signature-mismatch  Documented call no longer matches the code.
+README.md:42  V001-signature-mismatch  Parameter timeout of mypkg.client.Client.fetch was renamed to timeout_s.
   documented: client.fetch(url, timeout=30)
-  actual:     client.fetch(url, timeout_s=60)      src/mypkg/client.py:88
-  because:    parameter_renamed: fetch.timeout (timeout -> timeout_s)
+  actual:     client.fetch(url, timeout_s=60)  src/mypkg/client.py:88
+  because:    parameter_renamed: mypkg.client.Client.fetch.timeout (timeout -> timeout_s)
 ```
 
 That output is the whole product thesis. Every field is derived from an abstract
 syntax tree, so every field can be defended.
+
+The `because:` line names the edit that made the sentence false, and it needs two
+revisions to compare. `veritas analyze` reads a working tree, which is one — so
+today it proves the contradiction and omits the cause. The line above is rendered
+by the engine and pinned by a test; a forge adapter is what will supply the diff
+behind it.
 
 ## How it works
 
@@ -135,6 +141,81 @@ The core install has **zero runtime dependencies**. Everything heavier is opt-in
 verification should not download a deep-learning stack to get it
 ([ADR 0003](docs/adr/0003-optional-embeddings.md)).
 
+## Usage
+
+```bash
+veritas analyze .
+```
+
+Analysing a working tree is a **full scan**: every claim is checked from scratch
+against the symbol table for that revision. There is no diff, so the two rules
+that need one — a deleted symbol, a broken example — abstain rather than guess
+([ADR 0006](docs/adr/0006-verification-evidence-and-abstention.md)).
+
+```
+veritas 0.1.0  demo@WORKTREE
+
+Repository
+  files scanned             1
+  files skipped             0
+  parse failures            1
+  symbols indexed           5
+  documents scanned         6
+  claims extracted         12
+
+Findings
+  verified broken           4
+  likely stale              0
+  unverifiable              2
+  verified consistent       6
+  by severity           high 2, medium 2, low 8
+
+docs/guide.md:5  V005-constant-mismatch  demo.client.TIMEOUT is bound to 60, not 30.
+  documented: 30
+  actual:     60  src/demo/client.py:3
+
+Diagnostics (1)
+  src/demo/broken.py:4 parse_failed: File contains a syntax error and was not indexed
+
+4 broken, 0 stale, 2 unverifiable, 6 consistent in 0.01s
+```
+
+The counters come before the findings on purpose. "Zero findings" means nothing
+without them: it could mean the documentation is honest, or that one file parsed.
+The abstentions are counted rather than listed — on real documentation they
+outnumber everything else — and `--verbose` prints every one.
+
+| Option | |
+| --- | --- |
+| `--format text\|json` | JSON is the whole report: every finding, every diagnostic, unfiltered |
+| `--output FILE` | Write the report to a file; byte-identical to what stdout would have received |
+| `--fail-on broken\|none` | What makes the process exit non-zero. Default `broken` |
+| `--include PREFIX` | Restrict the analysis to paths under `PREFIX`. Repeatable |
+| `--quiet` | Findings only on stdout, and nothing at all when there are none. Reduced coverage is still warned about on stderr |
+| `--verbose` | Every finding, including the claims nothing could verify |
+
+There is no `--fail-on stale` and no severity threshold, deliberately.
+`LIKELY_STALE` never blocks, and a severity gate would let policy suppress a
+contradiction the symbol table proved.
+
+### Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| `0` | Analysed; nothing reached the threshold |
+| `1` | Analysed; documentation is broken |
+| `2` | Usage error |
+| `3` | Configuration error, including a missing install extra |
+| `4` | The target could not be read, or the output could not be written |
+| `70` | Internal error — a defect in Veritas |
+| `130` | Interrupted |
+
+Zero and one mean Veritas answered; anything higher means it did not. A gate that
+treats non-zero as failure is therefore correct without understanding the rest,
+and one that needs to tell broken documentation from a broken tool tests for
+exactly `1`. Progress and logs go to standard error, so `--format json` leaves
+standard output holding one parseable document.
+
 ## Development
 
 ```bash
@@ -174,10 +255,15 @@ before the next begins.
 | 1 | Code intelligence — tree-sitter symbol table, semantic diff | ✅ Complete |
 | 2 | Claim extraction — Markdown and docstrings | ✅ Complete |
 | 3 | Verification rule engine | ✅ Complete |
-| 4 | Persistence, API and **CLI** | Next |
+| 4 | **CLI and reporting** | ✅ Complete |
 | 5 | GitHub App — webhooks, check runs, review comments | Planned |
 | 6 | Dashboard | Planned |
 | 7 | Suggested fixes, hardening | Planned |
+
+Phase 4 shipped the CLI alone. Persistence and the HTTP API moved to phase 5,
+beside the forge adapter that is their first real consumer — building a store
+before anything needs to read from one is how a schema gets designed against
+nobody's requirements.
 
 Python first, and deliberately deep. A shallow adapter for five languages
 produces shallow findings in all five; `LanguageAdapter` is the seam that makes

@@ -16,6 +16,7 @@ readable.
 | [0004](0004-conservative-symbol-extraction.md) | The symbol table asserts only what it can defend, and reports every gap | Accepted |
 | [0005](0005-deterministic-claim-extraction.md) | Extraction reads only what it can defend, and explains every claim it makes | Accepted |
 | [0006](0006-verification-evidence-and-abstention.md) | A verdict rests on state, a change explains it, and everything else abstains | Accepted |
+| [0007](0007-cli-report-surface.md) | Diagnostics travel beside the report, and the exit code is a verdict | Accepted |
 
 ## Writing a new record
 

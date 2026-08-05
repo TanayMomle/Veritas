@@ -1,0 +1,458 @@
+{
+  "schema_version": 1,
+  "target": {
+    "repository": "repo",
+    "head_revision": "WORKTREE",
+    "base_revision": null,
+    "is_incremental": false
+  },
+  "started_at": "2026-08-05T09:00:00+00:00",
+  "finished_at": "2026-08-05T09:00:00+00:00",
+  "duration_seconds": 0.0,
+  "stats": {
+    "files_scanned": 1,
+    "files_skipped": 0,
+    "parse_failures": 1,
+    "symbols_indexed": 5,
+    "documents_scanned": 6,
+    "claims_extracted": 12
+  },
+  "counts": {
+    "by_verdict": {
+      "verified_broken": 4,
+      "likely_stale": 0,
+      "verified_consistent": 6,
+      "unverifiable": 2
+    },
+    "by_severity": {
+      "critical": 0,
+      "high": 2,
+      "medium": 2,
+      "low": 8
+    }
+  },
+  "findings": [
+    {
+      "rule_id": "V002-parameter-missing",
+      "verdict": "verified_broken",
+      "severity": "high",
+      "message": "demo.client.Client.fetch declares no parameter named timeout.",
+      "fingerprint": "44b0dc2bd65ebd23",
+      "is_actionable": true,
+      "claim": {
+        "kind": "parameter_exists",
+        "subject": "Client.fetch",
+        "target": "timeout",
+        "asserted_value": null,
+        "asserted_signature": null,
+        "raw_text": "`timeout` | `30`",
+        "confidence": 0.9,
+        "location": {
+          "path": "docs/guide.md",
+          "start_line": 12,
+          "end_line": 12
+        }
+      },
+      "evidence": [
+        {
+          "summary": "declared as demo.client.Client.fetch(self, url, timeout_s=60) -> bytes",
+          "expected": "timeout",
+          "actual": "self, url, timeout_s",
+          "location": {
+            "path": "src/demo/client.py",
+            "start_line": 18,
+            "end_line": 28
+          }
+        }
+      ],
+      "changes": [],
+      "suggested_fix": null
+    },
+    {
+      "rule_id": "V002-parameter-missing",
+      "verdict": "verified_broken",
+      "severity": "high",
+      "message": "demo.client.Client.fetch declares no parameter named timeout.",
+      "fingerprint": "d85b23a0b0d54c9b",
+      "is_actionable": true,
+      "claim": {
+        "kind": "parameter_exists",
+        "subject": "demo.client.Client.fetch",
+        "target": "timeout",
+        "asserted_value": null,
+        "asserted_signature": null,
+        "raw_text": "timeout: Seconds to wait (default: 30).",
+        "confidence": 1.0,
+        "location": {
+          "path": "src/demo/client.py",
+          "start_line": 23,
+          "end_line": 23
+        }
+      },
+      "evidence": [
+        {
+          "summary": "declared as demo.client.Client.fetch(self, url, timeout_s=60) -> bytes",
+          "expected": "timeout",
+          "actual": "self, url, timeout_s",
+          "location": {
+            "path": "src/demo/client.py",
+            "start_line": 18,
+            "end_line": 28
+          }
+        }
+      ],
+      "changes": [],
+      "suggested_fix": null
+    },
+    {
+      "rule_id": "V005-constant-mismatch",
+      "verdict": "verified_broken",
+      "severity": "medium",
+      "message": "demo.client.TIMEOUT is bound to 60, not 30.",
+      "fingerprint": "64bf5f584a9b2f2d",
+      "is_actionable": true,
+      "claim": {
+        "kind": "constant_value",
+        "subject": "demo.client.TIMEOUT",
+        "target": null,
+        "asserted_value": "30",
+        "asserted_signature": null,
+        "raw_text": "The default `demo.client.TIMEOUT` is `30`",
+        "confidence": 0.75,
+        "location": {
+          "path": "docs/guide.md",
+          "start_line": 5,
+          "end_line": 5
+        }
+      },
+      "evidence": [
+        {
+          "summary": "declared as demo.client.TIMEOUT = 60",
+          "expected": "30",
+          "actual": "60",
+          "location": {
+            "path": "src/demo/client.py",
+            "start_line": 3,
+            "end_line": 3
+          }
+        }
+      ],
+      "changes": [],
+      "suggested_fix": null
+    },
+    {
+      "rule_id": "V004-return-type-mismatch",
+      "verdict": "verified_broken",
+      "severity": "medium",
+      "message": "demo.client.Client.fetch is annotated to return bytes, not str.",
+      "fingerprint": "49a52eb2da6fb639",
+      "is_actionable": true,
+      "claim": {
+        "kind": "return_type",
+        "subject": "demo.client.Client.fetch",
+        "target": null,
+        "asserted_value": "str",
+        "asserted_signature": null,
+        "raw_text": "str: The response body.",
+        "confidence": 1.0,
+        "location": {
+          "path": "src/demo/client.py",
+          "start_line": 26,
+          "end_line": 26
+        }
+      },
+      "evidence": [
+        {
+          "summary": "declared as demo.client.Client.fetch(self, url, timeout_s=60) -> bytes",
+          "expected": "str",
+          "actual": "bytes",
+          "location": {
+            "path": "src/demo/client.py",
+            "start_line": 18,
+            "end_line": 28
+          }
+        }
+      ],
+      "changes": [],
+      "suggested_fix": null
+    },
+    {
+      "rule_id": "V000-unverifiable",
+      "verdict": "unverifiable",
+      "severity": "low",
+      "message": "demo.client.Client.fetch declares no parameter named timeout; the claim that the parameter exists carries that finding.",
+      "fingerprint": "6251a2c7a92a1580",
+      "is_actionable": false,
+      "claim": {
+        "kind": "default_value",
+        "subject": "Client.fetch",
+        "target": "timeout",
+        "asserted_value": "30",
+        "asserted_signature": null,
+        "raw_text": "`timeout` | `30`",
+        "confidence": 0.9,
+        "location": {
+          "path": "docs/guide.md",
+          "start_line": 12,
+          "end_line": 12
+        }
+      },
+      "evidence": [],
+      "changes": [],
+      "suggested_fix": null
+    },
+    {
+      "rule_id": "V000-unverifiable",
+      "verdict": "unverifiable",
+      "severity": "low",
+      "message": "demo.client.Client.fetch declares no parameter named timeout; the claim that the parameter exists carries that finding.",
+      "fingerprint": "d4d9fc5d05bc72ae",
+      "is_actionable": false,
+      "claim": {
+        "kind": "default_value",
+        "subject": "demo.client.Client.fetch",
+        "target": "timeout",
+        "asserted_value": "30",
+        "asserted_signature": null,
+        "raw_text": "timeout: Seconds to wait (default: 30).",
+        "confidence": 1.0,
+        "location": {
+          "path": "src/demo/client.py",
+          "start_line": 23,
+          "end_line": 23
+        }
+      },
+      "evidence": [],
+      "changes": [],
+      "suggested_fix": null
+    },
+    {
+      "rule_id": "V006-symbol-missing",
+      "verdict": "verified_consistent",
+      "severity": "low",
+      "message": "Client.fetch resolves to demo.client.Client.fetch, which is declared at head.",
+      "fingerprint": "9f3717e13a235986",
+      "is_actionable": false,
+      "claim": {
+        "kind": "symbol_exists",
+        "subject": "Client.fetch",
+        "target": null,
+        "asserted_value": null,
+        "asserted_signature": null,
+        "raw_text": "Client.fetch",
+        "confidence": 0.9,
+        "location": {
+          "path": "docs/guide.md",
+          "start_line": 7,
+          "end_line": 7
+        }
+      },
+      "evidence": [
+        {
+          "summary": "declared as demo.client.Client.fetch(self, url, timeout_s=60) -> bytes",
+          "expected": null,
+          "actual": null,
+          "location": {
+            "path": "src/demo/client.py",
+            "start_line": 18,
+            "end_line": 28
+          }
+        }
+      ],
+      "changes": [],
+      "suggested_fix": null
+    },
+    {
+      "rule_id": "V002-parameter-missing",
+      "verdict": "verified_consistent",
+      "severity": "low",
+      "message": "demo.client.Client.fetch declares parameter url.",
+      "fingerprint": "db9c9182871c06b3",
+      "is_actionable": false,
+      "claim": {
+        "kind": "parameter_exists",
+        "subject": "Client.fetch",
+        "target": "url",
+        "asserted_value": null,
+        "asserted_signature": null,
+        "raw_text": "`url` |",
+        "confidence": 0.9,
+        "location": {
+          "path": "docs/guide.md",
+          "start_line": 11,
+          "end_line": 11
+        }
+      },
+      "evidence": [
+        {
+          "summary": "declared as demo.client.Client.fetch(self, url, timeout_s=60) -> bytes",
+          "expected": "url",
+          "actual": "url",
+          "location": {
+            "path": "src/demo/client.py",
+            "start_line": 18,
+            "end_line": 28
+          }
+        }
+      ],
+      "changes": [],
+      "suggested_fix": null
+    },
+    {
+      "rule_id": "V002-parameter-missing",
+      "verdict": "verified_consistent",
+      "severity": "low",
+      "message": "demo.client.Client.__init__ declares parameter base_url.",
+      "fingerprint": "3dbe7acd3427e8a0",
+      "is_actionable": false,
+      "claim": {
+        "kind": "parameter_exists",
+        "subject": "demo.client.Client.__init__",
+        "target": "base_url",
+        "asserted_value": null,
+        "asserted_signature": null,
+        "raw_text": "base_url: Where the API lives.",
+        "confidence": 1.0,
+        "location": {
+          "path": "src/demo/client.py",
+          "start_line": 13,
+          "end_line": 13
+        }
+      },
+      "evidence": [
+        {
+          "summary": "declared as demo.client.Client.__init__(self, base_url, retries=3)",
+          "expected": "base_url",
+          "actual": "base_url",
+          "location": {
+            "path": "src/demo/client.py",
+            "start_line": 9,
+            "end_line": 16
+          }
+        }
+      ],
+      "changes": [],
+      "suggested_fix": null
+    },
+    {
+      "rule_id": "V003-default-mismatch",
+      "verdict": "verified_consistent",
+      "severity": "low",
+      "message": "Parameter retries of demo.client.Client.__init__ defaults to 3.",
+      "fingerprint": "29f8f6ab2c7fe1e6",
+      "is_actionable": false,
+      "claim": {
+        "kind": "default_value",
+        "subject": "demo.client.Client.__init__",
+        "target": "retries",
+        "asserted_value": "3",
+        "asserted_signature": null,
+        "raw_text": "retries: How many times to retry (default: 3).",
+        "confidence": 1.0,
+        "location": {
+          "path": "src/demo/client.py",
+          "start_line": 14,
+          "end_line": 14
+        }
+      },
+      "evidence": [
+        {
+          "summary": "declared as demo.client.Client.__init__(self, base_url, retries=3)",
+          "expected": "3",
+          "actual": "3",
+          "location": {
+            "path": "src/demo/client.py",
+            "start_line": 9,
+            "end_line": 16
+          }
+        }
+      ],
+      "changes": [],
+      "suggested_fix": null
+    },
+    {
+      "rule_id": "V002-parameter-missing",
+      "verdict": "verified_consistent",
+      "severity": "low",
+      "message": "demo.client.Client.__init__ declares parameter retries.",
+      "fingerprint": "a89cb2d82dd30e67",
+      "is_actionable": false,
+      "claim": {
+        "kind": "parameter_exists",
+        "subject": "demo.client.Client.__init__",
+        "target": "retries",
+        "asserted_value": null,
+        "asserted_signature": null,
+        "raw_text": "retries: How many times to retry (default: 3).",
+        "confidence": 1.0,
+        "location": {
+          "path": "src/demo/client.py",
+          "start_line": 14,
+          "end_line": 14
+        }
+      },
+      "evidence": [
+        {
+          "summary": "declared as demo.client.Client.__init__(self, base_url, retries=3)",
+          "expected": "retries",
+          "actual": "retries=3",
+          "location": {
+            "path": "src/demo/client.py",
+            "start_line": 9,
+            "end_line": 16
+          }
+        }
+      ],
+      "changes": [],
+      "suggested_fix": null
+    },
+    {
+      "rule_id": "V002-parameter-missing",
+      "verdict": "verified_consistent",
+      "severity": "low",
+      "message": "demo.client.Client.fetch declares parameter url.",
+      "fingerprint": "4f5ce41a7b651043",
+      "is_actionable": false,
+      "claim": {
+        "kind": "parameter_exists",
+        "subject": "demo.client.Client.fetch",
+        "target": "url",
+        "asserted_value": null,
+        "asserted_signature": null,
+        "raw_text": "url: The address to fetch.",
+        "confidence": 1.0,
+        "location": {
+          "path": "src/demo/client.py",
+          "start_line": 22,
+          "end_line": 22
+        }
+      },
+      "evidence": [
+        {
+          "summary": "declared as demo.client.Client.fetch(self, url, timeout_s=60) -> bytes",
+          "expected": "url",
+          "actual": "url",
+          "location": {
+            "path": "src/demo/client.py",
+            "start_line": 18,
+            "end_line": 28
+          }
+        }
+      ],
+      "changes": [],
+      "suggested_fix": null
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "parse_failed",
+      "message": "File contains a syntax error and was not indexed",
+      "subject": "src/demo/broken.py",
+      "location": {
+        "path": "src/demo/broken.py",
+        "start_line": 4,
+        "end_line": 4
+      }
+    }
+  ]
+}

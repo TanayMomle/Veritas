@@ -1,0 +1,64 @@
+veritas 0.1.0  repo@WORKTREE
+
+Repository
+  files scanned             1
+  files skipped             0
+  parse failures            1
+  symbols indexed           5
+  documents scanned         6
+  claims extracted         12
+
+Findings
+  verified broken           4
+  likely stale              0
+  unverifiable              2
+  verified consistent       6
+  by severity           high 2, medium 2, low 8
+
+docs/guide.md:12  V002-parameter-missing  demo.client.Client.fetch declares no parameter named timeout.
+  documented: timeout
+  actual:     self, url, timeout_s  src/demo/client.py:18-28
+
+src/demo/client.py:23  V002-parameter-missing  demo.client.Client.fetch declares no parameter named timeout.
+  documented: timeout
+  actual:     self, url, timeout_s  src/demo/client.py:18-28
+
+docs/guide.md:5  V005-constant-mismatch  demo.client.TIMEOUT is bound to 60, not 30.
+  documented: 30
+  actual:     60  src/demo/client.py:3
+
+src/demo/client.py:26  V004-return-type-mismatch  demo.client.Client.fetch is annotated to return bytes, not str.
+  documented: str
+  actual:     bytes  src/demo/client.py:18-28
+
+docs/guide.md:12  V000-unverifiable  demo.client.Client.fetch declares no parameter named timeout; the claim that the parameter exists carries that finding.
+
+src/demo/client.py:23  V000-unverifiable  demo.client.Client.fetch declares no parameter named timeout; the claim that the parameter exists carries that finding.
+
+docs/guide.md:7  V006-symbol-missing  Client.fetch resolves to demo.client.Client.fetch, which is declared at head.
+  evidence:   declared as demo.client.Client.fetch(self, url, timeout_s=60) -> bytes  src/demo/client.py:18-28
+
+docs/guide.md:11  V002-parameter-missing  demo.client.Client.fetch declares parameter url.
+  documented: url
+  actual:     url  src/demo/client.py:18-28
+
+src/demo/client.py:13  V002-parameter-missing  demo.client.Client.__init__ declares parameter base_url.
+  documented: base_url
+  actual:     base_url  src/demo/client.py:9-16
+
+src/demo/client.py:14  V003-default-mismatch  Parameter retries of demo.client.Client.__init__ defaults to 3.
+  documented: 3
+  actual:     3  src/demo/client.py:9-16
+
+src/demo/client.py:14  V002-parameter-missing  demo.client.Client.__init__ declares parameter retries.
+  documented: retries
+  actual:     retries=3  src/demo/client.py:9-16
+
+src/demo/client.py:22  V002-parameter-missing  demo.client.Client.fetch declares parameter url.
+  documented: url
+  actual:     url  src/demo/client.py:18-28
+
+Diagnostics (1)
+  src/demo/broken.py:4 parse_failed: File contains a syntax error and was not indexed
+
+4 broken, 0 stale, 2 unverifiable, 6 consistent in 0.00s

@@ -12,6 +12,7 @@ package should be a decision, not an accident.
 from __future__ import annotations
 
 import ast
+import sys
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -83,6 +84,34 @@ def test_shared_is_a_leaf():
     for path, layer in MODULES:
         if layer == "shared":
             assert imported_layers(path) <= {"shared"}, f"{path.name} pulls domain code into shared"
+
+
+def imported_roots(path: Path) -> set[str]:
+    """Return the top-level packages ``path`` imports."""
+    tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+    roots: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            roots.add(node.module.split(".")[0])
+        elif isinstance(node, ast.Import):
+            roots.update(alias.name.split(".")[0] for alias in node.names)
+    return roots
+
+
+def test_the_cli_depends_on_nothing_but_the_standard_library():
+    """Guards ADR 0003: a CLI framework would be the first runtime dependency.
+
+    The engine's extras are optional and the command line is not, so a package
+    imported here would be one every ``pip install veritas`` had to carry.
+    """
+    permitted = set(sys.stdlib_module_names) | {"veritas"}
+    for path, layer in MODULES:
+        if layer != "cli":
+            continue
+        third_party = sorted(imported_roots(path) - permitted)
+        assert not third_party, (
+            f"{path.name} imports {third_party}; the CLI must stay dependency-free"
+        )
 
 
 def test_every_declared_layer_exists():

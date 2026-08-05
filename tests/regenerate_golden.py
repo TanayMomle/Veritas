@@ -12,6 +12,13 @@ from __future__ import annotations
 
 import sys
 
+from tests.cli import (
+    DEMO_REPOSITORY,
+    REPORT_JSON_SNAPSHOT,
+    REPORT_TEXT_SNAPSHOT,
+    analyse,
+    write_snapshot,
+)
 from tests.documents import kitchen_sink_claims, near_miss_claims
 from tests.golden import (
     DOCS_GOLDEN_ROOT,
@@ -26,6 +33,9 @@ from tests.golden import (
 from tests.parsing import fixture_table
 from tests.verification import guide_findings, hazards_findings
 from veritas.analysis.code import SemanticDiffer
+from veritas.cli.options import AnalyzeOptions, Verbosity
+from veritas.cli.render import renderer_for
+from veritas.cli.render.json_report import JsonRenderer
 
 SYMBOLS_SNAPSHOT = "kitchen_sink.symbols.json"
 CHANGES_SNAPSHOT = "kitchen_sink.changes.json"
@@ -58,6 +68,11 @@ def main() -> int:
         HAZARD_FINDINGS_SNAPSHOT, findings_json(hazards), root=VERIFICATION_GOLDEN_ROOT
     )
 
+    outcome = analyse()
+    text_options = AnalyzeOptions(path=DEMO_REPOSITORY, verbosity=Verbosity.VERBOSE)
+    write_snapshot(REPORT_TEXT_SNAPSHOT, renderer_for(text_options).render(outcome))
+    write_snapshot(REPORT_JSON_SNAPSHOT, JsonRenderer().render(outcome))
+
     sys.stdout.write(f"wrote {SYMBOLS_SNAPSHOT} ({len(base)} symbols)\n")
     sys.stdout.write(f"wrote {CHANGES_SNAPSHOT}\n")
     sys.stdout.write(f"wrote {CLAIMS_SNAPSHOT} ({len(claims.claims)} claims)\n")
@@ -67,6 +82,10 @@ def main() -> int:
     sys.stdout.write(
         f"wrote {HAZARD_FINDINGS_SNAPSHOT} ({len(hazards)} findings, "
         f"{len(hazards.broken)} broken)\n"
+    )
+    sys.stdout.write(
+        f"wrote {REPORT_TEXT_SNAPSHOT} and {REPORT_JSON_SNAPSHOT} "
+        f"({len(outcome.report)} findings, {len(outcome.diagnostics)} diagnostics)\n"
     )
     return 0
 

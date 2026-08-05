@@ -9,7 +9,7 @@ and a line, not a score.
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│  cli            api            (phase 4 / 5)                │  entry points
+│  cli            api            (api: phase 5)               │  entry points
 ├─────────────────────────────────────────────────────────────┤
 │  adapters       tree-sitter · GitHub · SQLite · LLM         │  infrastructure
 ├─────────────────────────────────────────────────────────────┤
@@ -84,6 +84,40 @@ Stage by stage:
 7. **Report** — one `AnalysisReport` is rendered by the CLI, serialised by the
    API, and published to a pull request. None of them re-derive anything.
 
+`AnalysisPipeline` (`veritas.analysis.pipeline`) is the object that runs stages 1
+to 5 in order and folds their two kinds of output into one `AnalysisOutcome` —
+the report, plus the diagnostics from every stage. It lives in the engine rather
+than in an entry point precisely so that the CLI, the API and the GitHub adapter
+share one sequence instead of three. What each of them supplies is the *parts*:
+which language adapters, which document sources, which rules.
+
+Diagnostics ride beside the report rather than inside it, because `Diagnostic`
+belongs to `veritas.analysis` and `AnalysisReport` to `veritas.core`, which may
+not import upwards. A consumer that takes only the report loses the record of
+what could not be checked — the reasoning, and its cost, is
+[ADR 0007](../adr/0007-cli-report-surface.md).
+
+## Entry points
+
+The CLI is the first production interface, and the whole of it is composition:
+
+```
+veritas.cli.parser     command line -> AnalyzeOptions
+veritas.cli.wiring     adapters + rules -> AnalysisPipeline
+veritas.cli.commands   run, render, choose an exit code
+veritas.cli.render     AnalysisOutcome -> text or JSON
+```
+
+No module under `veritas.cli` decides anything about documentation, derives a
+field of a finding, or imports a package outside the standard library — the last
+of those is enforced by `tests/test_architecture.py`, because a CLI framework
+would be the first runtime dependency Veritas has.
+
+`LocalSourceProvider` (`veritas.adapters.source`) satisfies `SourceProvider` from
+a directory on disk. It answers to one revision token, `WORKTREE`, and refuses
+`changed_paths`: reconstructing a base revision needs a version-control adapter,
+so a CLI run is always a full scan, with the recall cost ADR 0006 documents.
+
 ## Why the seams are where they are
 
 **Extraction is separate from verification.** Reading prose is uncertain;
@@ -117,6 +151,8 @@ Enforced by construction, not by convention:
 | Timestamps are timezone-aware | `AnalysisReport.__post_init__` |
 | An ambiguous symbol reference yields every candidate, never a guess | `SymbolTable.resolve` |
 | Inner layers cannot import outer ones | `tests/test_architecture.py` |
+| The CLI has no third-party dependency | `tests/test_architecture.py` |
+| Exit code 1 means broken documentation; ≥ 2 means no answer | `veritas.cli.exits` |
 
 ## Deliberate boundaries
 
