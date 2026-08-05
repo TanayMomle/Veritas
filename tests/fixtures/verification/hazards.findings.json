@@ -1,0 +1,410 @@
+[
+  {
+    "rule_id": "V000-unverifiable",
+    "verdict": "unverifiable",
+    "severity": "low",
+    "claim": {
+      "kind": "symbol_exists",
+      "subject": "requests",
+      "location": "docs/hazards.md:9",
+      "target": null,
+      "asserted_value": null
+    },
+    "message": "requests matches no indexed symbol, and requests is not a package this repository declares.",
+    "evidence": [],
+    "changes": [],
+    "fingerprint": "5fecb0349b013277"
+  },
+  {
+    "rule_id": "V000-unverifiable",
+    "verdict": "unverifiable",
+    "severity": "low",
+    "claim": {
+      "kind": "signature",
+      "subject": "requests.get",
+      "location": "docs/hazards.md:11",
+      "target": null,
+      "asserted_value": null
+    },
+    "message": "requests.get matches no indexed symbol, and requests is not a package this repository declares.",
+    "evidence": [],
+    "changes": [],
+    "fingerprint": "e5864b7217783a2a"
+  },
+  {
+    "rule_id": "V000-unverifiable",
+    "verdict": "unverifiable",
+    "severity": "low",
+    "claim": {
+      "kind": "constant_value",
+      "subject": "hazards.LIMIT",
+      "location": "docs/hazards.md:16",
+      "target": null,
+      "asserted_value": "100"
+    },
+    "message": "The documented value 100 and the declared value DEFAULT_LIMIT are not both literals, so comparing them would compare spellings rather than values.",
+    "evidence": [],
+    "changes": [],
+    "fingerprint": "c9908f02c3816b27"
+  },
+  {
+    "rule_id": "V000-unverifiable",
+    "verdict": "unverifiable",
+    "severity": "low",
+    "claim": {
+      "kind": "symbol_exists",
+      "subject": "hazards.Widget.refresh",
+      "location": "docs/hazards.md:20",
+      "target": null,
+      "asserted_value": null
+    },
+    "message": "hazards.Widget.refresh is rooted in hazards, which this repository declares, but it matches no indexed symbol and no recorded change accounts for its absence.",
+    "evidence": [],
+    "changes": [],
+    "fingerprint": "781bc6b3244ff607"
+  },
+  {
+    "rule_id": "V000-unverifiable",
+    "verdict": "unverifiable",
+    "severity": "low",
+    "claim": {
+      "kind": "symbol_exists",
+      "subject": "numpy.array",
+      "location": "docs/hazards.md:20",
+      "target": null,
+      "asserted_value": null
+    },
+    "message": "numpy.array matches no indexed symbol, and numpy is not a package this repository declares.",
+    "evidence": [],
+    "changes": [],
+    "fingerprint": "85bea3a390eb9e38"
+  },
+  {
+    "rule_id": "V000-unverifiable",
+    "verdict": "unverifiable",
+    "severity": "low",
+    "claim": {
+      "kind": "symbol_exists",
+      "subject": "send",
+      "location": "docs/hazards.md:20",
+      "target": null,
+      "asserted_value": null
+    },
+    "message": "send matches 2 declarations (hazards.Alpha.send, hazards.Beta.send); choosing between them would be a guess.",
+    "evidence": [
+      {
+        "summary": "one of several declarations matched: hazards.Alpha.send(self, payload, **options)",
+        "location": "src/hazards.py:9-19",
+        "expected": null,
+        "actual": null
+      },
+      {
+        "summary": "one of several declarations matched: hazards.Beta.send(self, payload)",
+        "location": "src/hazards.py:25-31",
+        "expected": null,
+        "actual": null
+      }
+    ],
+    "changes": [],
+    "fingerprint": "f2f73da632bd309a"
+  },
+  {
+    "rule_id": "V000-unverifiable",
+    "verdict": "unverifiable",
+    "severity": "low",
+    "claim": {
+      "kind": "default_value",
+      "subject": "send",
+      "location": "docs/hazards.md:26",
+      "target": "missing",
+      "asserted_value": "1"
+    },
+    "message": "send matches 2 declarations (hazards.Alpha.send, hazards.Beta.send); choosing between them would be a guess.",
+    "evidence": [
+      {
+        "summary": "one of several declarations matched: hazards.Alpha.send(self, payload, **options)",
+        "location": "src/hazards.py:9-19",
+        "expected": null,
+        "actual": null
+      },
+      {
+        "summary": "one of several declarations matched: hazards.Beta.send(self, payload)",
+        "location": "src/hazards.py:25-31",
+        "expected": null,
+        "actual": null
+      }
+    ],
+    "changes": [],
+    "fingerprint": "3e19a1769bd6f4d6"
+  },
+  {
+    "rule_id": "V000-unverifiable",
+    "verdict": "unverifiable",
+    "severity": "low",
+    "claim": {
+      "kind": "parameter_exists",
+      "subject": "send",
+      "location": "docs/hazards.md:26",
+      "target": "missing",
+      "asserted_value": null
+    },
+    "message": "send matches 2 declarations (hazards.Alpha.send, hazards.Beta.send); choosing between them would be a guess.",
+    "evidence": [
+      {
+        "summary": "one of several declarations matched: hazards.Alpha.send(self, payload, **options)",
+        "location": "src/hazards.py:9-19",
+        "expected": null,
+        "actual": null
+      },
+      {
+        "summary": "one of several declarations matched: hazards.Beta.send(self, payload)",
+        "location": "src/hazards.py:25-31",
+        "expected": null,
+        "actual": null
+      }
+    ],
+    "changes": [],
+    "fingerprint": "0cafc76005572a1a"
+  },
+  {
+    "rule_id": "V000-unverifiable",
+    "verdict": "unverifiable",
+    "severity": "low",
+    "claim": {
+      "kind": "default_value",
+      "subject": "gather",
+      "location": "docs/hazards.md:32",
+      "target": "items",
+      "asserted_value": "()"
+    },
+    "message": "items of hazards.gather is a variadic parameter, which cannot carry a default.",
+    "evidence": [],
+    "changes": [],
+    "fingerprint": "5a66dbfceae4b203"
+  },
+  {
+    "rule_id": "V002-parameter-missing",
+    "verdict": "verified_consistent",
+    "severity": "low",
+    "claim": {
+      "kind": "parameter_exists",
+      "subject": "gather",
+      "location": "docs/hazards.md:32",
+      "target": "items",
+      "asserted_value": null
+    },
+    "message": "hazards.gather declares parameter items.",
+    "evidence": [
+      {
+        "summary": "declared as hazards.gather(*items, key=None)",
+        "location": "src/hazards.py:34-41",
+        "expected": "items",
+        "actual": "*items"
+      }
+    ],
+    "changes": [],
+    "fingerprint": "6bab1e8f04b707a2"
+  },
+  {
+    "rule_id": "V000-unverifiable",
+    "verdict": "unverifiable",
+    "severity": "low",
+    "claim": {
+      "kind": "usage_example",
+      "subject": "Beta",
+      "location": "docs/hazards.md:37",
+      "target": null,
+      "asserted_value": null
+    },
+    "message": "Beta resolves to hazards.Beta, which declares no signature to compare against.",
+    "evidence": [],
+    "changes": [],
+    "fingerprint": "004f91bcc1736ea8"
+  },
+  {
+    "rule_id": "V001-signature-mismatch",
+    "verdict": "verified_consistent",
+    "severity": "low",
+    "claim": {
+      "kind": "signature",
+      "subject": "Beta.send",
+      "location": "docs/hazards.md:38",
+      "target": null,
+      "asserted_value": null
+    },
+    "message": "The documented call matches the signature of hazards.Beta.send.",
+    "evidence": [
+      {
+        "summary": "declared as hazards.Beta.send(self, payload)",
+        "location": "src/hazards.py:25-31",
+        "expected": "Beta.send(payload)",
+        "actual": "hazards.Beta.send(self, payload)"
+      }
+    ],
+    "changes": [],
+    "fingerprint": "7d5d4e53fd37235b"
+  },
+  {
+    "rule_id": "V002-parameter-missing",
+    "verdict": "verified_consistent",
+    "severity": "low",
+    "claim": {
+      "kind": "parameter_exists",
+      "subject": "hazards.Alpha.send",
+      "location": "src/hazards.py:13",
+      "target": "payload",
+      "asserted_value": null
+    },
+    "message": "hazards.Alpha.send declares parameter payload.",
+    "evidence": [
+      {
+        "summary": "declared as hazards.Alpha.send(self, payload, **options)",
+        "location": "src/hazards.py:9-19",
+        "expected": "payload",
+        "actual": "payload"
+      }
+    ],
+    "changes": [],
+    "fingerprint": "78d76a772299ece2"
+  },
+  {
+    "rule_id": "V000-unverifiable",
+    "verdict": "unverifiable",
+    "severity": "low",
+    "claim": {
+      "kind": "default_value",
+      "subject": "hazards.Alpha.send",
+      "location": "src/hazards.py:14",
+      "target": "retries",
+      "asserted_value": "3"
+    },
+    "message": "hazards.Alpha.send accepts arbitrary keyword arguments, so retries cannot be shown to be absent from its interface.",
+    "evidence": [],
+    "changes": [],
+    "fingerprint": "323d02083c8d07c4"
+  },
+  {
+    "rule_id": "V000-unverifiable",
+    "verdict": "unverifiable",
+    "severity": "low",
+    "claim": {
+      "kind": "parameter_exists",
+      "subject": "hazards.Alpha.send",
+      "location": "src/hazards.py:14",
+      "target": "retries",
+      "asserted_value": null
+    },
+    "message": "hazards.Alpha.send accepts arbitrary keyword arguments, so retries cannot be shown to be absent from its interface.",
+    "evidence": [],
+    "changes": [],
+    "fingerprint": "42d8927a7a2d67c5"
+  },
+  {
+    "rule_id": "V000-unverifiable",
+    "verdict": "unverifiable",
+    "severity": "low",
+    "claim": {
+      "kind": "return_type",
+      "subject": "hazards.Alpha.send",
+      "location": "src/hazards.py:17",
+      "target": null,
+      "asserted_value": "list[str]"
+    },
+    "message": "hazards.Alpha.send declares no return annotation, so the documented return type contradicts nothing.",
+    "evidence": [],
+    "changes": [],
+    "fingerprint": "3b13858a2c874a96"
+  },
+  {
+    "rule_id": "V002-parameter-missing",
+    "verdict": "verified_consistent",
+    "severity": "low",
+    "claim": {
+      "kind": "parameter_exists",
+      "subject": "hazards.Beta.send",
+      "location": "src/hazards.py:29",
+      "target": "payload",
+      "asserted_value": null
+    },
+    "message": "hazards.Beta.send declares parameter payload.",
+    "evidence": [
+      {
+        "summary": "declared as hazards.Beta.send(self, payload)",
+        "location": "src/hazards.py:25-31",
+        "expected": "payload",
+        "actual": "payload"
+      }
+    ],
+    "changes": [],
+    "fingerprint": "2c0d8ee9eb483f62"
+  },
+  {
+    "rule_id": "V002-parameter-missing",
+    "verdict": "verified_consistent",
+    "severity": "low",
+    "claim": {
+      "kind": "parameter_exists",
+      "subject": "hazards.gather",
+      "location": "src/hazards.py:38",
+      "target": "items",
+      "asserted_value": null
+    },
+    "message": "hazards.gather declares parameter items.",
+    "evidence": [
+      {
+        "summary": "declared as hazards.gather(*items, key=None)",
+        "location": "src/hazards.py:34-41",
+        "expected": "items",
+        "actual": "*items"
+      }
+    ],
+    "changes": [],
+    "fingerprint": "c95b7993676d904a"
+  },
+  {
+    "rule_id": "V003-default-mismatch",
+    "verdict": "verified_consistent",
+    "severity": "low",
+    "claim": {
+      "kind": "default_value",
+      "subject": "hazards.gather",
+      "location": "src/hazards.py:39",
+      "target": "key",
+      "asserted_value": "None"
+    },
+    "message": "Parameter key of hazards.gather defaults to None.",
+    "evidence": [
+      {
+        "summary": "declared as hazards.gather(*items, key=None)",
+        "location": "src/hazards.py:34-41",
+        "expected": "None",
+        "actual": "None"
+      }
+    ],
+    "changes": [],
+    "fingerprint": "63ac178b8170d71c"
+  },
+  {
+    "rule_id": "V002-parameter-missing",
+    "verdict": "verified_consistent",
+    "severity": "low",
+    "claim": {
+      "kind": "parameter_exists",
+      "subject": "hazards.gather",
+      "location": "src/hazards.py:39",
+      "target": "key",
+      "asserted_value": null
+    },
+    "message": "hazards.gather declares parameter key.",
+    "evidence": [
+      {
+        "summary": "declared as hazards.gather(*items, key=None)",
+        "location": "src/hazards.py:34-41",
+        "expected": "key",
+        "actual": "key=None"
+      }
+    ],
+    "changes": [],
+    "fingerprint": "64f4681ca76f103d"
+  }
+]

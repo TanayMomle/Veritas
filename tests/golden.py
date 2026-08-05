@@ -20,10 +20,12 @@ from pathlib import Path
 from typing import Any
 
 from veritas.analysis.docs.provenance import ExtractionResult
-from veritas.core.models import ChangeSet, Claim, SemanticChange, Signature, Symbol
+from veritas.analysis.verification import VerificationResult
+from veritas.core.models import ChangeSet, Claim, Finding, SemanticChange, Signature, Symbol
 
 GOLDEN_ROOT = Path(__file__).resolve().parent / "fixtures" / "symbols"
 DOCS_GOLDEN_ROOT = Path(__file__).resolve().parent / "fixtures" / "docs"
+VERIFICATION_GOLDEN_ROOT = Path(__file__).resolve().parent / "fixtures" / "verification"
 
 
 def symbol_json(symbol: Symbol) -> dict[str, Any]:
@@ -102,6 +104,45 @@ def diagnostics_json(result: ExtractionResult) -> list[dict[str, Any]]:
         }
         for diagnostic in result.diagnostics
     ]
+
+
+def finding_json(finding: Finding) -> dict[str, Any]:
+    """Return a finding, with everything that justifies it, as plain JSON data.
+
+    The message is snapshotted alongside the verdict because a rule that reaches
+    the right conclusion for a newly wrong reason is exactly the regression these
+    files exist to catch. So is the fingerprint: it is what stops a rebased pull
+    request growing a second copy of every comment.
+    """
+    return {
+        "rule_id": finding.rule_id,
+        "verdict": finding.verdict.value,
+        "severity": finding.severity.value,
+        "claim": {
+            "kind": finding.claim.kind.value,
+            "subject": finding.claim.subject,
+            "location": str(finding.claim.location),
+            "target": finding.claim.target,
+            "asserted_value": finding.claim.asserted_value,
+        },
+        "message": finding.message,
+        "evidence": [
+            {
+                "summary": item.summary,
+                "location": str(item.location),
+                "expected": item.expected,
+                "actual": item.actual,
+            }
+            for item in finding.evidence
+        ],
+        "changes": [change_json(change) for change in finding.changes],
+        "fingerprint": finding.fingerprint,
+    }
+
+
+def findings_json(result: VerificationResult) -> list[dict[str, Any]]:
+    """Return every finding one verification pass produced."""
+    return [finding_json(finding) for finding in result]
 
 
 def read_golden(name: str, *, root: Path = GOLDEN_ROOT) -> Sequence[dict[str, Any]]:

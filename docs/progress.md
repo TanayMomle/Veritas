@@ -10,8 +10,8 @@ before the next begins.
 | 0 | Domain contracts, shared kernel, tooling | ✅ Complete | `e78e472` |
 | 1 | Code intelligence — symbol table, semantic diff | ✅ Complete | `752b6db` |
 | 2 | Claim extraction — Markdown and docstrings | ✅ Complete | `706c200` |
-| 3 | Verification rule engine | Next | — |
-| 4 | Persistence, API and CLI | Planned | — |
+| 3 | Verification rule engine | ✅ Complete | — |
+| 4 | Persistence, API and CLI | Next | — |
 | 5 | GitHub App — webhooks, check runs, review comments | Planned | — |
 | 6 | Dashboard | Planned | — |
 | 7 | Suggested fixes, hardening | Planned | — |
@@ -60,36 +60,36 @@ agreement tests, and performance measurement. Each is written up in the register
 below with what it costs while it is missing. None is an oversight, and none is
 to be closed opportunistically inside another phase's work.
 
-## Phase 3 — the contract it inherits
+### Phase 3 — what landed
 
-The verification engine is bound by one invariant, and it is not negotiable.
+Claims meet the symbol table. Eight rules, dispatched by declaration rather than
+by branch, each answering one claim kind and each abstaining where it cannot
+cite the code. Every finding carries a claim, evidence, a reason and a verdict;
+the verdict is read off an enumerated reason code, the message is rendered from a
+template table, and the severity comes from one policy map — so no rule writes
+its own prose, picks its own severity, or constructs a `Finding` at all.
 
-**Every finding carries four things: a claim, evidence, a reason, and a verdict.**
-No verdict may exist without deterministic evidence.
+**The head symbol table decides a verdict; a `SemanticChange` explains it.** That
+is what makes the engine work identically on a pull request and on a full scan,
+where `Finding.changes` is legitimately empty. Existence is the deliberate
+exception: absence has three innocent explanations, so `V006` reports a break
+only when the diff records a removal or a rename.
 
-The frozen domain model already expresses all four, so this needs no change to
-`Finding`:
+Three guards carry most of the precision, and each gives up real findings:
+receiver binding, literal-only value comparison, and ownership scoping. All three
+close a gap an earlier phase wrote down rather than fixed.
 
-| Required | Field | Already enforced by |
-| --- | --- | --- |
-| Claim | `Finding.claim` | construction |
-| Evidence | `Finding.evidence` | `VERIFIED_BROKEN` is rejected with none |
-| Reason | `Finding.changes`, rendered through `message` | — |
-| Verdict | `Finding.verdict` | `VERIFIED_BROKEN` is rejected for `PROSE` claims |
+Sixteen of the thirty-six reason codes are abstentions. `UNVERIFIABLE` is not a
+failure — it is the denominator without which "no findings" means nothing.
 
-The reason is a `SemanticChange` — the `because:` line is *derived* from the
-diff, never written as prose by a rule.
+Two snapshots under `tests/fixtures/verification/` pin the layer. The second is
+the one that matters: `hazards.findings.json` holds twenty findings and **no
+breaks**, over a fixture where every construct looks verifiable and is not.
 
-Two prohibitions follow, and both are about what a rule may look at:
+Details: [verification](architecture/verification.md) ·
+[ADR 0006](adr/0006-verification-evidence-and-abstention.md)
 
-- **Documentation text is never compared directly.** No string distance, no
-  fuzzy match, no similarity between a sentence and a signature.
-- **Verification operates only on structured claims, semantic changes and
-  deterministic evidence.** A rule is a pure function of `(claim, context)`;
-  `AnalysisContext` is the complete set of what it may consult.
-
-A rule that cannot answer from those inputs abstains. `UNVERIFIABLE` exists so
-that the abstention is visible rather than indistinguishable from correctness.
+Phase 3 is **frozen**.
 
 ## Technical debt
 
@@ -124,36 +124,39 @@ API. Phase 2 added a seventh (`python/docstrings.py`) rather than consolidating,
 because the phase's own risk lay elsewhere. Consolidate into one vocabulary
 module when a second language adapter or a grammar bump forces the issue.
 
-### 3. `self` and `cls` binding is undecided — *phase 3*
+### 3. ~~`self` and `cls` binding is undecided~~ — *closed in phase 3*
 
-Both are indexed as ordinary parameters, because both are written in the
-signature. Documentation writes `client.fetch(url)` and `Client.method(x)`,
-where the receiver is already bound.
+Answered in `veritas/analysis/verification/signatures.py`, in the verifier rather
+than the parser, which keeps reporting what is written. Two views of one
+declaration exist: name lookups use the **declared** signature so documentation
+that mentions `self` still matches, and arity and ordering use the **bound** one.
+The receiver is dropped only when the declaration is a method whose first
+parameter is literally `self`/`cls` and the documentation does not name it too.
 
-*Cost until then:* **this is the phase 1 gap most likely to produce a false
-positive.** A signature verifier that compares a documented call to
-`Signature.parameters` naively will mismatch by one argument on every method.
-Phase 3 must decide where binding is applied — in the verifier, not in the
-parser, which should keep reporting what is written.
-
-### 4. `__all__` does not affect publicity — *phase 3*
+### 4. `__all__` does not affect publicity — *unscheduled*
 
 `Symbol.is_public` follows the underscore convention and inherits down the scope
 chain. A module that exports a deliberately narrow `__all__` is not respected,
 and a re-export in a package `__init__.py` is not indexed under the name it is
 re-exported as.
 
-*Cost until then:* documentation writing `mypkg.Client` for a symbol whose
-qualified name is `mypkg.client.Client` will not resolve — the suffix index does
-not cover it. Phase 3 needs an answer before an existence rule can fire safely.
+*Cost today:* documentation writing `mypkg.Client` for a symbol whose qualified
+name is `mypkg.client.Client` resolves to nothing. Phase 3 made this a **false
+negative rather than a false positive**: `V006` requires change evidence, so an
+unresolvable reference abstains with `UNRESOLVED_IN_SCOPE` instead of being
+reported as deleted. Closing it would raise recall, not precision, which is why
+it is no longer on any phase's critical path.
 
-### 5. CLI flags are not extracted — *phase 3*
+### 5. CLI flags are neither extracted nor verified — *unscheduled*
 
-`SymbolKind.CLI_FLAG` exists and nothing produces one. Finding `add_argument`
-and `click.option` calls means reading function bodies, which the adapter
-deliberately does not walk.
+`SymbolKind.CLI_FLAG` and `ClaimKind.CLI_FLAG` both exist and nothing produces
+either. Finding `add_argument` and `click.option` calls means reading function
+bodies, which the adapter deliberately does not walk.
 
-*Cost until then:* documented command-line flags cannot be verified at all.
+*Cost today:* documented command-line flags cannot be verified at all. Phase 3
+deliberately ships **no** `CLI_FLAG` rule rather than an unreachable one; such a
+claim reaches `V000-unverifiable` with a `NO_RULE` reason naming the kind. The
+work is one adapter change plus one rule, and it is a phase of its own.
 
 ### 6. `.pyi` stubs are not parsed — *unscheduled*
 
@@ -179,26 +182,16 @@ rewrite. Phase 2 added a second full parse of every `.py` file — once for
 symbols, once for docstrings — which makes the measurement more worth taking and
 is still not a licence to optimise before it exists.
 
-### 8. Claims can name things the repository never owned — *phase 3*
+### 8. ~~Claims can name things the repository never owned~~ — *closed in phase 3*
 
-**This is the phase 2 gap most likely to produce a false positive.** Extraction
-drops references rooted in a builtin or a standard-library module, and it
-rewrites a receiver the snippet bound itself (`client = Client(...)` makes
-`client.fetch` into `Client.fetch`). Two cases survive both filters:
+Answered by ownership scoping in `VerificationContext`: a repository owns a root
+when it declares a module under it, and an unresolved reference is classified
+`UNRESOLVED_IN_SCOPE` or `UNRESOLVED_UNOWNED`. Both abstain — the distinction is
+a diagnostic, never a verdict — so a third-party call and a doctest receiver
+nobody constructs are never reported as deleted symbols. Pinned by
+`hazards.findings.json`, which contains no break.
 
-- a **third-party** call in an example — `requests.get(url)`, `np.array(x)` —
-  which is a real interface that is simply not this repository's;
-- a **receiver nobody constructs**, typically a doctest using a fixture, whose
-  claims name `client.fetch` and resolve to nothing.
-
-*Cost until then:* an existence rule that reads "absent from the symbol table"
-as "documented symbol deleted" fires on every one of them. Phase 3 needs a
-scoping answer first — most likely "only report a break when the reference's
-root is a package this repository declares". `SymbolLinker` already reports
-`UNKNOWN` per claim, so the size of the problem is measurable before the rule is
-written rather than discovered from it.
-
-### 9. Routes documented without a handler are not claimed — *phase 3*
+### 9. Routes documented without a handler are not claimed — *unscheduled*
 
 `Claim.subject` is validated as a dotted symbol reference, and `POST /v1/users`
 is not one. Where documentation does not name the handler beside the endpoint,
@@ -216,7 +209,7 @@ diagnostic, because the heading is consumed as a subject candidate before any
 route rule sees it. That one is a straight bug in rule placement rather than a
 model limitation, and it is cheap to close.
 
-### 10. Claim identity does not distinguish `target` — *phase 3 or 0*
+### 10. Claim identity does not distinguish `target` — *phase 0, if ever*
 
 `Claim.identity` is `(path, kind, subject, normalised text)`. Two parameters
 documented on one physical line — NumPy's `rows, scale : int` — produce two
@@ -250,6 +243,64 @@ docstring. That agreement is currently guaranteed by calling one shared function
 *Cost until then:* nothing today. If a future change gives either parser its own
 opinion about docstrings, documents would be extracted from text no symbol
 admits to carrying, and the pairing would fail silently.
+
+### 13. `V003` depends on `V002` receiving a claim — *unscheduled*
+
+A default claim about a parameter the declaration does not have abstains with
+`PARAMETER_ABSENT_DEFERRED` rather than reporting, because every construct that
+produces a default claim — a docstring field, a table row with a `Default`
+column — produces a parameter claim on the same line, and reporting both would
+put two comments on one line about one mistake.
+
+*Cost today:* nothing, and the dependency is on extraction behaviour rather than
+on a contract. If a future extractor emits a default claim with no parameter
+claim beside it, that default becomes a silent false negative. Closing it means
+either an extraction invariant expressed in a test, or a rule that can see the
+other claims about its subject — and the second is a widening of what a rule may
+consult, which needs its own decision.
+
+### 14. A signature claim reports one contradiction — *unscheduled*
+
+A documented call is several assertions. When more than one disagrees, the first
+in a fixed order is the finding and the rest are not reported until it is fixed.
+
+*Cost today:* a reviewer fixing a renamed keyword may find a second finding on
+the same line on the next push. The alternative — several findings for one claim
+— is the noise ADR 0005 §5 exists to prevent, so this is the lesser of two costs
+rather than an oversight.
+
+### 15. Route matching is exact string equality — *unscheduled*
+
+`V007` compares `METHOD /path` as text, which is safe because phase 1 and phase 2
+write it identically. It means `GET /v1/widgets/` does not match
+`GET /v1/widgets`, and `/{id}` does not match `/<id>` or `/:id`.
+
+*Cost today:* a documented route whose path is spelled differently from the
+decorator is reported as **broken** where the handler declares other routes. That
+is the one place in phase 3 where a formatting difference can reach a verdict,
+and it is the first thing to revisit if a false positive is ever reported against
+this rule.
+
+### 16. `UNVERIFIABLE` has no presentation filter — *phase 4*
+
+The engine emits a finding for every claim, and on real documentation the
+abstentions outnumber everything else. `VerificationResult` partitions by verdict
+and `Finding.is_actionable` exists, but nothing yet decides what a reader sees.
+
+*Cost until then:* a caller that renders every finding produces a wall of
+abstentions. The counters and the partition are there; choosing the default
+belongs with the surface that has a reader.
+
+### 17. Local `ruff` and the pinned `ruff` disagree — *unscheduled, pre-existing*
+
+`.pre-commit-config.yaml` pins `ruff-pre-commit` at `v0.8.4`; the development
+virtualenv has 0.16.1. `ruff check` passes under both. `ruff format --check`
+does not: the newer formatter would rewrite files across phases 0 to 3.
+
+*Cost until then:* formatting is not actually enforced, and whichever version
+runs first decides the diff. Fixing it means bumping the pin and reformatting the
+tree in one commit that touches frozen phases, which is a decision rather than a
+cleanup. **Nothing in phase 3 reformatted a frozen file.**
 
 ## Conventions
 

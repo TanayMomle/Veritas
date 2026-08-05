@@ -55,10 +55,15 @@ finding ever recovers.
 2. **Existence claims** — a documented symbol, module or path that no longer exists
 3. **Constant claims** — "the default timeout is 30 seconds", bound to a literal in code
 4. **Executable examples** — fenced code blocks parsed and resolved against the current API
-5. **Interface claims** — documented HTTP routes and CLI flags vs. their decorators and parsers
+5. **Interface claims** — documented HTTP routes vs. their decorators. CLI flags
+   have a claim kind and no extractor yet, so they are not verified.
 
 Prose that asserts behaviour ("this function is thread-safe") is not provable
-from an AST. Veritas says so, in the verdict, rather than guessing.
+from an AST. Veritas says so, in the verdict, rather than guessing — and it does
+the same for everything else it declines: an ambiguous name, a value bound to
+another name, a parameter a `**kwargs` signature might still accept. Those come
+back `UNVERIFIABLE` with the reason attached, because a coverage gap you can read
+is worth more than one you cannot distinguish from a clean bill of health.
 
 ## Architecture
 
@@ -106,6 +111,7 @@ Further reading: [architecture overview](docs/architecture/overview.md) ·
 [domain model](docs/architecture/domain-model.md) ·
 [code intelligence](docs/architecture/code-intelligence.md) ·
 [claim extraction](docs/architecture/claim-extraction.md) ·
+[verification](docs/architecture/verification.md) ·
 [decision records](docs/adr/)
 
 ## Installation
@@ -167,8 +173,8 @@ before the next begins.
 | 0 | Domain contracts, shared kernel, tooling | ✅ Complete |
 | 1 | Code intelligence — tree-sitter symbol table, semantic diff | ✅ Complete |
 | 2 | Claim extraction — Markdown and docstrings | ✅ Complete |
-| 3 | Verification rule engine | Next |
-| 4 | Persistence, API and **CLI** | Planned |
+| 3 | Verification rule engine | ✅ Complete |
+| 4 | Persistence, API and **CLI** | Next |
 | 5 | GitHub App — webhooks, check runs, review comments | Planned |
 | 6 | Dashboard | Planned |
 | 7 | Suggested fixes, hardening | Planned |

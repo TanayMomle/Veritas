@@ -1,0 +1,781 @@
+[
+  {
+    "rule_id": "V006-symbol-missing",
+    "verdict": "verified_consistent",
+    "severity": "low",
+    "claim": {
+      "kind": "symbol_exists",
+      "subject": "mypkg.client.Client",
+      "location": "docs/guide.md:8",
+      "target": null,
+      "asserted_value": null
+    },
+    "message": "mypkg.client.Client resolves to mypkg.client.Client, which is declared at head.",
+    "evidence": [
+      {
+        "summary": "declared as mypkg.client.Client",
+        "location": "src/mypkg/client.py:7-38",
+        "expected": null,
+        "actual": null
+      }
+    ],
+    "changes": [],
+    "fingerprint": "87fe4e939d561218"
+  },
+  {
+    "rule_id": "V002-parameter-missing",
+    "verdict": "verified_consistent",
+    "severity": "low",
+    "claim": {
+      "kind": "parameter_exists",
+      "subject": "Client",
+      "location": "docs/guide.md:10",
+      "target": "retries",
+      "asserted_value": null
+    },
+    "message": "mypkg.client.Client.__init__ declares parameter retries.",
+    "evidence": [
+      {
+        "summary": "declared as mypkg.client.Client.__init__(self, base_url, retries=3)",
+        "location": "src/mypkg/client.py:10-18",
+        "expected": "retries",
+        "actual": "retries=3"
+      }
+    ],
+    "changes": [],
+    "fingerprint": "a6fb41be8fd4e44f"
+  },
+  {
+    "rule_id": "V008-example-mismatch",
+    "verdict": "verified_consistent",
+    "severity": "low",
+    "claim": {
+      "kind": "usage_example",
+      "subject": "Client",
+      "location": "docs/guide.md:10",
+      "target": null,
+      "asserted_value": null
+    },
+    "message": "The example calls mypkg.client.Client.__init__, which is declared and callable.",
+    "evidence": [
+      {
+        "summary": "declared as mypkg.client.Client.__init__(self, base_url, retries=3)",
+        "location": "src/mypkg/client.py:10-18",
+        "expected": null,
+        "actual": null
+      }
+    ],
+    "changes": [],
+    "fingerprint": "9bf3534fe9bdbc32"
+  },
+  {
+    "rule_id": "V001-signature-mismatch",
+    "verdict": "verified_broken",
+    "severity": "high",
+    "claim": {
+      "kind": "signature",
+      "subject": "Client.fetch",
+      "location": "docs/guide.md:11",
+      "target": null,
+      "asserted_value": null
+    },
+    "message": "Parameter timeout of mypkg.client.Client.fetch was renamed to timeout_s.",
+    "evidence": [
+      {
+        "summary": "declared as mypkg.client.Client.fetch(self, url, timeout_s=60) -> bytes",
+        "location": "src/mypkg/client.py:20-30",
+        "expected": "timeout",
+        "actual": "timeout_s"
+      },
+      {
+        "summary": "parameter_renamed: mypkg.client.Client.fetch.timeout (timeout -> timeout_s)",
+        "location": "src/mypkg/client.py:20-30",
+        "expected": "timeout",
+        "actual": "timeout_s"
+      }
+    ],
+    "changes": [
+      {
+        "kind": "parameter_renamed",
+        "qualified_name": "mypkg.client.Client.fetch",
+        "target": "timeout",
+        "before": "timeout",
+        "after": "timeout_s",
+        "previous_qualified_name": null,
+        "location": "src/mypkg/client.py:20-30",
+        "is_breaking": true
+      }
+    ],
+    "fingerprint": "c0af6213c959e813"
+  },
+  {
+    "rule_id": "V008-example-mismatch",
+    "verdict": "verified_broken",
+    "severity": "high",
+    "claim": {
+      "kind": "usage_example",
+      "subject": "Client.drain",
+      "location": "docs/guide.md:12",
+      "target": null,
+      "asserted_value": null
+    },
+    "message": "Client.drain was declared as mypkg.client.Client.drain at the base revision and is declared nowhere at head.",
+    "evidence": [
+      {
+        "summary": "declared as mypkg.client.Client.drain(self) at the base revision, and nowhere at head",
+        "location": "src/mypkg/client.py:36-38",
+        "expected": "Client.drain",
+        "actual": null
+      }
+    ],
+    "changes": [
+      {
+        "kind": "symbol_removed",
+        "qualified_name": "mypkg.client.Client.drain",
+        "target": null,
+        "before": "mypkg.client.Client.drain(self)",
+        "after": null,
+        "previous_qualified_name": null,
+        "location": "src/mypkg/client.py:36-38",
+        "is_breaking": true
+      }
+    ],
+    "fingerprint": "9448447a7fa396ed"
+  },
+  {
+    "rule_id": "V006-symbol-missing",
+    "verdict": "verified_broken",
+    "severity": "high",
+    "claim": {
+      "kind": "symbol_exists",
+      "subject": "mypkg.client.ping",
+      "location": "docs/guide.md:15",
+      "target": null,
+      "asserted_value": null
+    },
+    "message": "mypkg.client.ping was renamed to mypkg.client.health.",
+    "evidence": [
+      {
+        "summary": "declared as mypkg.client.ping() at the base revision, and nowhere at head",
+        "location": "src/mypkg/client.py:41-43",
+        "expected": "mypkg.client.ping",
+        "actual": null
+      },
+      {
+        "summary": "symbol_renamed: mypkg.client.health (mypkg.client.ping -> mypkg.client.health)",
+        "location": "src/mypkg/client.py:41-43",
+        "expected": "mypkg.client.ping",
+        "actual": "mypkg.client.health"
+      }
+    ],
+    "changes": [
+      {
+        "kind": "symbol_renamed",
+        "qualified_name": "mypkg.client.health",
+        "target": null,
+        "before": "mypkg.client.ping",
+        "after": "mypkg.client.health",
+        "previous_qualified_name": "mypkg.client.ping",
+        "location": "src/mypkg/client.py:41-43",
+        "is_breaking": true
+      }
+    ],
+    "fingerprint": "56e39597053ddb5b"
+  },
+  {
+    "rule_id": "V005-constant-mismatch",
+    "verdict": "verified_broken",
+    "severity": "medium",
+    "claim": {
+      "kind": "constant_value",
+      "subject": "mypkg.client.RETRIES",
+      "location": "docs/guide.md:17",
+      "target": null,
+      "asserted_value": "3"
+    },
+    "message": "mypkg.client.RETRIES is bound to 5, not 3.",
+    "evidence": [
+      {
+        "summary": "declared as mypkg.client.RETRIES = 5",
+        "location": "src/mypkg/client.py:3",
+        "expected": "3",
+        "actual": "5"
+      },
+      {
+        "summary": "constant_value_changed: mypkg.client.RETRIES (3 -> 5)",
+        "location": "src/mypkg/client.py:3",
+        "expected": "3",
+        "actual": "5"
+      }
+    ],
+    "changes": [
+      {
+        "kind": "constant_value_changed",
+        "qualified_name": "mypkg.client.RETRIES",
+        "target": null,
+        "before": "3",
+        "after": "5",
+        "previous_qualified_name": null,
+        "location": "src/mypkg/client.py:3",
+        "is_breaking": false
+      }
+    ],
+    "fingerprint": "1cd64bcff75b714d"
+  },
+  {
+    "rule_id": "V005-constant-mismatch",
+    "verdict": "verified_consistent",
+    "severity": "low",
+    "claim": {
+      "kind": "constant_value",
+      "subject": "mypkg.client.TIMEOUT",
+      "location": "docs/guide.md:17",
+      "target": null,
+      "asserted_value": "30"
+    },
+    "message": "mypkg.client.TIMEOUT is bound to 30.",
+    "evidence": [
+      {
+        "summary": "declared as mypkg.client.TIMEOUT = 30",
+        "location": "src/mypkg/client.py:4",
+        "expected": "30",
+        "actual": "30"
+      }
+    ],
+    "changes": [],
+    "fingerprint": "a04f53b3bccbe53c"
+  },
+  {
+    "rule_id": "V006-symbol-missing",
+    "verdict": "verified_consistent",
+    "severity": "low",
+    "claim": {
+      "kind": "symbol_exists",
+      "subject": "Client.fetch",
+      "location": "docs/guide.md:19",
+      "target": null,
+      "asserted_value": null
+    },
+    "message": "Client.fetch resolves to mypkg.client.Client.fetch, which is declared at head.",
+    "evidence": [
+      {
+        "summary": "declared as mypkg.client.Client.fetch(self, url, timeout_s=60) -> bytes",
+        "location": "src/mypkg/client.py:20-30",
+        "expected": null,
+        "actual": null
+      }
+    ],
+    "changes": [],
+    "fingerprint": "9f3717e13a235986"
+  },
+  {
+    "rule_id": "V002-parameter-missing",
+    "verdict": "verified_consistent",
+    "severity": "low",
+    "claim": {
+      "kind": "parameter_exists",
+      "subject": "Client.fetch",
+      "location": "docs/guide.md:23",
+      "target": "url",
+      "asserted_value": null
+    },
+    "message": "mypkg.client.Client.fetch declares parameter url.",
+    "evidence": [
+      {
+        "summary": "declared as mypkg.client.Client.fetch(self, url, timeout_s=60) -> bytes",
+        "location": "src/mypkg/client.py:20-30",
+        "expected": "url",
+        "actual": "url"
+      }
+    ],
+    "changes": [],
+    "fingerprint": "db9c9182871c06b3"
+  },
+  {
+    "rule_id": "V000-unverifiable",
+    "verdict": "unverifiable",
+    "severity": "low",
+    "claim": {
+      "kind": "default_value",
+      "subject": "Client.fetch",
+      "location": "docs/guide.md:24",
+      "target": "timeout",
+      "asserted_value": "30"
+    },
+    "message": "mypkg.client.Client.fetch declares no parameter named timeout; the claim that the parameter exists carries that finding.",
+    "evidence": [],
+    "changes": [],
+    "fingerprint": "6251a2c7a92a1580"
+  },
+  {
+    "rule_id": "V002-parameter-missing",
+    "verdict": "verified_broken",
+    "severity": "high",
+    "claim": {
+      "kind": "parameter_exists",
+      "subject": "Client.fetch",
+      "location": "docs/guide.md:24",
+      "target": "timeout",
+      "asserted_value": null
+    },
+    "message": "Parameter timeout of mypkg.client.Client.fetch was renamed to timeout_s.",
+    "evidence": [
+      {
+        "summary": "declared as mypkg.client.Client.fetch(self, url, timeout_s=60) -> bytes",
+        "location": "src/mypkg/client.py:20-30",
+        "expected": "timeout",
+        "actual": "timeout_s"
+      },
+      {
+        "summary": "parameter_renamed: mypkg.client.Client.fetch.timeout (timeout -> timeout_s)",
+        "location": "src/mypkg/client.py:20-30",
+        "expected": "timeout",
+        "actual": "timeout_s"
+      }
+    ],
+    "changes": [
+      {
+        "kind": "parameter_renamed",
+        "qualified_name": "mypkg.client.Client.fetch",
+        "target": "timeout",
+        "before": "timeout",
+        "after": "timeout_s",
+        "previous_qualified_name": null,
+        "location": "src/mypkg/client.py:20-30",
+        "is_breaking": true
+      }
+    ],
+    "fingerprint": "44b0dc2bd65ebd23"
+  },
+  {
+    "rule_id": "V007-route-missing",
+    "verdict": "verified_broken",
+    "severity": "high",
+    "claim": {
+      "kind": "route",
+      "subject": "mypkg.api.create_widget",
+      "location": "docs/guide.md:30",
+      "target": null,
+      "asserted_value": "POST /v1/widgets"
+    },
+    "message": "mypkg.api.create_widget declares no route POST /v1/widgets; it declares PUT /v1/widgets.",
+    "evidence": [
+      {
+        "summary": "declared as mypkg.api.create_widget(payload)",
+        "location": "src/mypkg/api.py:5-7",
+        "expected": "POST /v1/widgets",
+        "actual": "PUT /v1/widgets"
+      },
+      {
+        "summary": "symbol_removed: mypkg.api.create_widget[POST /v1/widgets]",
+        "location": "src/mypkg/api.py:4",
+        "expected": "mypkg.api.create_widget[POST /v1/widgets](payload)",
+        "actual": null
+      }
+    ],
+    "changes": [
+      {
+        "kind": "symbol_removed",
+        "qualified_name": "mypkg.api.create_widget[POST /v1/widgets]",
+        "target": null,
+        "before": "mypkg.api.create_widget[POST /v1/widgets](payload)",
+        "after": null,
+        "previous_qualified_name": null,
+        "location": "src/mypkg/api.py:4",
+        "is_breaking": true
+      }
+    ],
+    "fingerprint": "a1ee8643f6c1a79f"
+  },
+  {
+    "rule_id": "V007-route-missing",
+    "verdict": "verified_consistent",
+    "severity": "low",
+    "claim": {
+      "kind": "route",
+      "subject": "mypkg.api.list_widgets",
+      "location": "docs/guide.md:31",
+      "target": null,
+      "asserted_value": "GET /v1/widgets"
+    },
+    "message": "mypkg.api.list_widgets declares route GET /v1/widgets.",
+    "evidence": [
+      {
+        "summary": "declared as mypkg.api.list_widgets[GET /v1/widgets]()",
+        "location": "src/mypkg/api.py:10",
+        "expected": "GET /v1/widgets",
+        "actual": "GET /v1/widgets"
+      }
+    ],
+    "changes": [],
+    "fingerprint": "a9c48124b7b8c390"
+  },
+  {
+    "rule_id": "V000-unverifiable",
+    "verdict": "unverifiable",
+    "severity": "low",
+    "claim": {
+      "kind": "route",
+      "subject": "mypkg.api.delete_widget",
+      "location": "docs/guide.md:32",
+      "target": null,
+      "asserted_value": "DELETE /v1/widgets/{id}"
+    },
+    "message": "mypkg.api.delete_widget declares no route at all, so a route registered where the parser cannot see it is indistinguishable from one that is gone.",
+    "evidence": [],
+    "changes": [],
+    "fingerprint": "5cdf22ec0aec9127"
+  },
+  {
+    "rule_id": "V002-parameter-missing",
+    "verdict": "verified_consistent",
+    "severity": "low",
+    "claim": {
+      "kind": "parameter_exists",
+      "subject": "mypkg.client.Client.__init__",
+      "location": "src/mypkg/client.py:14",
+      "target": "base_url",
+      "asserted_value": null
+    },
+    "message": "mypkg.client.Client.__init__ declares parameter base_url.",
+    "evidence": [
+      {
+        "summary": "declared as mypkg.client.Client.__init__(self, base_url, retries=3)",
+        "location": "src/mypkg/client.py:10-18",
+        "expected": "base_url",
+        "actual": "base_url"
+      }
+    ],
+    "changes": [],
+    "fingerprint": "600f1fc61ff7a6b5"
+  },
+  {
+    "rule_id": "V003-default-mismatch",
+    "verdict": "verified_consistent",
+    "severity": "low",
+    "claim": {
+      "kind": "default_value",
+      "subject": "mypkg.client.Client.__init__",
+      "location": "src/mypkg/client.py:15",
+      "target": "retries",
+      "asserted_value": "3"
+    },
+    "message": "Parameter retries of mypkg.client.Client.__init__ defaults to 3.",
+    "evidence": [
+      {
+        "summary": "declared as mypkg.client.Client.__init__(self, base_url, retries=3)",
+        "location": "src/mypkg/client.py:10-18",
+        "expected": "3",
+        "actual": "3"
+      }
+    ],
+    "changes": [],
+    "fingerprint": "ce42ae2c224ff29f"
+  },
+  {
+    "rule_id": "V002-parameter-missing",
+    "verdict": "verified_consistent",
+    "severity": "low",
+    "claim": {
+      "kind": "parameter_exists",
+      "subject": "mypkg.client.Client.__init__",
+      "location": "src/mypkg/client.py:15",
+      "target": "retries",
+      "asserted_value": null
+    },
+    "message": "mypkg.client.Client.__init__ declares parameter retries.",
+    "evidence": [
+      {
+        "summary": "declared as mypkg.client.Client.__init__(self, base_url, retries=3)",
+        "location": "src/mypkg/client.py:10-18",
+        "expected": "retries",
+        "actual": "retries=3"
+      }
+    ],
+    "changes": [],
+    "fingerprint": "48ed1d1e77f0ba38"
+  },
+  {
+    "rule_id": "V002-parameter-missing",
+    "verdict": "verified_broken",
+    "severity": "high",
+    "claim": {
+      "kind": "parameter_exists",
+      "subject": "mypkg.client.Client.__init__",
+      "location": "src/mypkg/client.py:16",
+      "target": "verify",
+      "asserted_value": null
+    },
+    "message": "mypkg.client.Client.__init__ declares no parameter named verify.",
+    "evidence": [
+      {
+        "summary": "declared as mypkg.client.Client.__init__(self, base_url, retries=3)",
+        "location": "src/mypkg/client.py:10-18",
+        "expected": "verify",
+        "actual": "self, base_url, retries"
+      }
+    ],
+    "changes": [],
+    "fingerprint": "ecc7fda12beef18c"
+  },
+  {
+    "rule_id": "V002-parameter-missing",
+    "verdict": "verified_consistent",
+    "severity": "low",
+    "claim": {
+      "kind": "parameter_exists",
+      "subject": "mypkg.client.Client.fetch",
+      "location": "src/mypkg/client.py:24",
+      "target": "url",
+      "asserted_value": null
+    },
+    "message": "mypkg.client.Client.fetch declares parameter url.",
+    "evidence": [
+      {
+        "summary": "declared as mypkg.client.Client.fetch(self, url, timeout_s=60) -> bytes",
+        "location": "src/mypkg/client.py:20-30",
+        "expected": "url",
+        "actual": "url"
+      }
+    ],
+    "changes": [],
+    "fingerprint": "408e225da6cb201c"
+  },
+  {
+    "rule_id": "V000-unverifiable",
+    "verdict": "unverifiable",
+    "severity": "low",
+    "claim": {
+      "kind": "default_value",
+      "subject": "mypkg.client.Client.fetch",
+      "location": "src/mypkg/client.py:25",
+      "target": "timeout",
+      "asserted_value": "30"
+    },
+    "message": "mypkg.client.Client.fetch declares no parameter named timeout; the claim that the parameter exists carries that finding.",
+    "evidence": [],
+    "changes": [],
+    "fingerprint": "f584e4746c628ebe"
+  },
+  {
+    "rule_id": "V002-parameter-missing",
+    "verdict": "verified_broken",
+    "severity": "high",
+    "claim": {
+      "kind": "parameter_exists",
+      "subject": "mypkg.client.Client.fetch",
+      "location": "src/mypkg/client.py:25",
+      "target": "timeout",
+      "asserted_value": null
+    },
+    "message": "Parameter timeout of mypkg.client.Client.fetch was renamed to timeout_s.",
+    "evidence": [
+      {
+        "summary": "declared as mypkg.client.Client.fetch(self, url, timeout_s=60) -> bytes",
+        "location": "src/mypkg/client.py:20-30",
+        "expected": "timeout",
+        "actual": "timeout_s"
+      },
+      {
+        "summary": "parameter_renamed: mypkg.client.Client.fetch.timeout (timeout -> timeout_s)",
+        "location": "src/mypkg/client.py:20-30",
+        "expected": "timeout",
+        "actual": "timeout_s"
+      }
+    ],
+    "changes": [
+      {
+        "kind": "parameter_renamed",
+        "qualified_name": "mypkg.client.Client.fetch",
+        "target": "timeout",
+        "before": "timeout",
+        "after": "timeout_s",
+        "previous_qualified_name": null,
+        "location": "src/mypkg/client.py:20-30",
+        "is_breaking": true
+      }
+    ],
+    "fingerprint": "e772b79c092f8381"
+  },
+  {
+    "rule_id": "V004-return-type-mismatch",
+    "verdict": "verified_broken",
+    "severity": "medium",
+    "claim": {
+      "kind": "return_type",
+      "subject": "mypkg.client.Client.fetch",
+      "location": "src/mypkg/client.py:28",
+      "target": null,
+      "asserted_value": "str"
+    },
+    "message": "mypkg.client.Client.fetch is annotated to return bytes, not str.",
+    "evidence": [
+      {
+        "summary": "declared as mypkg.client.Client.fetch(self, url, timeout_s=60) -> bytes",
+        "location": "src/mypkg/client.py:20-30",
+        "expected": "str",
+        "actual": "bytes"
+      },
+      {
+        "summary": "return_type_changed: mypkg.client.Client.fetch (bytes)",
+        "location": "src/mypkg/client.py:20-30",
+        "expected": null,
+        "actual": "bytes"
+      }
+    ],
+    "changes": [
+      {
+        "kind": "return_type_changed",
+        "qualified_name": "mypkg.client.Client.fetch",
+        "target": null,
+        "before": null,
+        "after": "bytes",
+        "previous_qualified_name": null,
+        "location": "src/mypkg/client.py:20-30",
+        "is_breaking": false
+      }
+    ],
+    "fingerprint": "224b3a3be9ec1c7b"
+  },
+  {
+    "rule_id": "V002-parameter-missing",
+    "verdict": "verified_consistent",
+    "severity": "low",
+    "claim": {
+      "kind": "parameter_exists",
+      "subject": "mypkg.client.Client.close",
+      "location": "src/mypkg/client.py:35",
+      "target": "force",
+      "asserted_value": null
+    },
+    "message": "mypkg.client.Client.close declares parameter force.",
+    "evidence": [
+      {
+        "summary": "declared as mypkg.client.Client.close(self, force=False)",
+        "location": "src/mypkg/client.py:32-38",
+        "expected": "force",
+        "actual": "force=False"
+      }
+    ],
+    "changes": [],
+    "fingerprint": "9faee2b8fd5d5d21"
+  },
+  {
+    "rule_id": "V000-unverifiable",
+    "verdict": "unverifiable",
+    "severity": "low",
+    "claim": {
+      "kind": "return_type",
+      "subject": "mypkg.client.Client.close",
+      "location": "src/mypkg/client.py:36",
+      "target": null,
+      "asserted_value": "None"
+    },
+    "message": "mypkg.client.Client.close declares no return annotation, so the documented return type contradicts nothing.",
+    "evidence": [],
+    "changes": [],
+    "fingerprint": "7bf3cb1b560977bd"
+  },
+  {
+    "rule_id": "V002-parameter-missing",
+    "verdict": "verified_consistent",
+    "severity": "low",
+    "claim": {
+      "kind": "parameter_exists",
+      "subject": "mypkg.client.summarise",
+      "location": "src/mypkg/client.py:51",
+      "target": "rows",
+      "asserted_value": null
+    },
+    "message": "mypkg.client.summarise declares parameter rows.",
+    "evidence": [
+      {
+        "summary": "declared as mypkg.client.summarise(rows, scale=4)",
+        "location": "src/mypkg/client.py:46-61",
+        "expected": "rows",
+        "actual": "rows"
+      }
+    ],
+    "changes": [],
+    "fingerprint": "7b74c4aa27d83395"
+  },
+  {
+    "rule_id": "V003-default-mismatch",
+    "verdict": "verified_broken",
+    "severity": "medium",
+    "claim": {
+      "kind": "default_value",
+      "subject": "mypkg.client.summarise",
+      "location": "src/mypkg/client.py:53",
+      "target": "scale",
+      "asserted_value": "2"
+    },
+    "message": "Parameter scale of mypkg.client.summarise defaults to 4, not 2.",
+    "evidence": [
+      {
+        "summary": "declared as mypkg.client.summarise(rows, scale=4)",
+        "location": "src/mypkg/client.py:46-61",
+        "expected": "2",
+        "actual": "4"
+      },
+      {
+        "summary": "default_changed: mypkg.client.summarise.scale (2 -> 4)",
+        "location": "src/mypkg/client.py:46-61",
+        "expected": "2",
+        "actual": "4"
+      }
+    ],
+    "changes": [
+      {
+        "kind": "default_changed",
+        "qualified_name": "mypkg.client.summarise",
+        "target": "scale",
+        "before": "2",
+        "after": "4",
+        "previous_qualified_name": null,
+        "location": "src/mypkg/client.py:46-61",
+        "is_breaking": false
+      }
+    ],
+    "fingerprint": "5191ea70629f8600"
+  },
+  {
+    "rule_id": "V002-parameter-missing",
+    "verdict": "verified_consistent",
+    "severity": "low",
+    "claim": {
+      "kind": "parameter_exists",
+      "subject": "mypkg.client.summarise",
+      "location": "src/mypkg/client.py:53",
+      "target": "scale",
+      "asserted_value": null
+    },
+    "message": "mypkg.client.summarise declares parameter scale.",
+    "evidence": [
+      {
+        "summary": "declared as mypkg.client.summarise(rows, scale=4)",
+        "location": "src/mypkg/client.py:46-61",
+        "expected": "scale",
+        "actual": "scale=4"
+      }
+    ],
+    "changes": [],
+    "fingerprint": "c0583448000ebb4d"
+  },
+  {
+    "rule_id": "V000-unverifiable",
+    "verdict": "unverifiable",
+    "severity": "low",
+    "claim": {
+      "kind": "return_type",
+      "subject": "mypkg.client.summarise",
+      "location": "src/mypkg/client.py:58",
+      "target": null,
+      "asserted_value": "int"
+    },
+    "message": "mypkg.client.summarise declares no return annotation, so the documented return type contradicts nothing.",
+    "evidence": [],
+    "changes": [],
+    "fingerprint": "670cc98827fdbc13"
+  }
+]

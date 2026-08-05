@@ -13,12 +13,14 @@ from veritas.core.models import (
     AnalysisReport,
     AnalysisStats,
     AnalysisTarget,
+    ChangeKind,
     Claim,
     ClaimKind,
     Evidence,
     Finding,
     Parameter,
     ParameterKind,
+    SemanticChange,
     Severity,
     Signature,
     SourceLocation,
@@ -58,6 +60,27 @@ def make_symbol(
         location=SourceLocation.at(path, line),
         signature=signature,
         value=value,
+    )
+
+
+def make_change(
+    kind: ChangeKind = ChangeKind.PARAMETER_RENAMED,
+    qualified_name: str = "mypkg.client.Client.fetch",
+    target: str | None = None,
+    before: str | None = None,
+    after: str | None = None,
+    previous_qualified_name: str | None = None,
+    line: int = 10,
+    path: str = "src/mypkg/client.py",
+) -> SemanticChange:
+    return SemanticChange(
+        kind=kind,
+        qualified_name=qualified_name,
+        location=SourceLocation.at(path, line),
+        target=target,
+        before=before,
+        after=after,
+        previous_qualified_name=previous_qualified_name,
     )
 
 

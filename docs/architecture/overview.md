@@ -77,6 +77,8 @@ Stage by stage:
    may be liberal and attach a confidence; they never decide truth.
 5. **Verify** — each `ClaimVerifier` is a pure function of `(claim, context)`.
    It abstains unless it can cite the code. Ambiguity is always an abstention.
+   The head symbol table decides a verdict; a `SemanticChange` explains it, so
+   the stage works identically with or without a base revision.
 6. **Remediate** — optional. Drafts replacement prose for an already-proven
    break. It has no channel through which to alter a verdict.
 7. **Report** — one `AnalysisReport` is rendered by the CLI, serialised by the
@@ -135,4 +137,7 @@ Enforced by construction, not by convention:
 - [Claim extraction](claim-extraction.md) — stage 4 in detail: which constructs
   become claims, what each one is worth, and the far larger set that is
   deliberately left unread
+- [Verification](verification.md) — stage 5 in detail: what each rule can prove,
+  the three guards that make it safe, and the taxonomy of everything it declines
+  to answer
 - [Decision records](../adr/) — why each of these choices was made
