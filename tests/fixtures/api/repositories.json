@@ -1,0 +1,51 @@
+{
+  "has_more": false,
+  "items": [
+    {
+      "analysis_count": 1,
+      "latest": {
+        "analysis_id": "a7d416deeb73a363f838bf6a",
+        "broken_count": 4,
+        "counts": {
+          "by_severity": {
+            "critical": 0,
+            "high": 2,
+            "low": 8,
+            "medium": 2
+          },
+          "by_verdict": {
+            "likely_stale": 0,
+            "unverifiable": 2,
+            "verified_broken": 4,
+            "verified_consistent": 6
+          }
+        },
+        "diagnostic_count": 1,
+        "duration_seconds": 0.0,
+        "finding_count": 12,
+        "finished_at": "2026-08-05T09:00:00Z",
+        "schema_version": 1,
+        "started_at": "2026-08-05T09:00:00Z",
+        "stats": {
+          "claims_extracted": 12,
+          "documents_scanned": 6,
+          "files_scanned": 1,
+          "files_skipped": 0,
+          "parse_failures": 1,
+          "symbols_indexed": 5
+        },
+        "target": {
+          "base_revision": null,
+          "head_revision": "WORKTREE",
+          "is_incremental": false,
+          "label": "repo@WORKTREE",
+          "repository": "repo"
+        }
+      },
+      "repository": "repo"
+    }
+  ],
+  "limit": 1,
+  "offset": 0,
+  "total": 1
+}

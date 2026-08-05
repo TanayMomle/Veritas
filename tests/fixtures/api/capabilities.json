@@ -1,0 +1,37 @@
+{
+  "api_version": "1",
+  "capabilities": [
+    {
+      "available": true,
+      "detail": "Analyses are stored durably by InMemoryOutcomeStore.",
+      "name": "persistence"
+    },
+    {
+      "available": true,
+      "detail": "Analyses from previous runs are readable.",
+      "name": "history"
+    },
+    {
+      "available": false,
+      "detail": "Set VERITAS_REPOSITORY_ROOT to the directory repositories live under. Analyses are only run for paths inside it.",
+      "name": "analysis"
+    },
+    {
+      "available": false,
+      "detail": "Analyses requested here scan the working tree, so findings carry no cause. Stored analyses from a pull request do; the field is present on every finding either way.",
+      "name": "revision_comparison"
+    },
+    {
+      "available": false,
+      "detail": "Disabled. Set VERITAS_REMEDIATION_ENABLED and an API key to enable it.",
+      "name": "remediation"
+    },
+    {
+      "available": false,
+      "detail": "Disabled. No claim can reach a likely_stale verdict.",
+      "name": "embeddings"
+    }
+  ],
+  "report_schema_version": 1,
+  "version": "0.1.0"
+}

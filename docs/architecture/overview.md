@@ -9,9 +9,9 @@ and a line, not a score.
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│  cli            api            (api: phase 5)               │  entry points
+│  cli            api                                         │  entry points
 ├─────────────────────────────────────────────────────────────┤
-│  adapters       tree-sitter · GitHub · SQLite · LLM         │  infrastructure
+│  adapters       tree-sitter · git · GitHub · SQLite · LLM   │  infrastructure
 ├─────────────────────────────────────────────────────────────┤
 │  analysis       code · docs · linking · verification · fix  │  the engine
 ├─────────────────────────────────────────────────────────────┤
@@ -61,7 +61,7 @@ flowchart TD
     FINDINGS --> FIX[FixGenerator<br/>optional] --> REPORT[AnalysisReport]
     FINDINGS --> REPORT
     REPORT --> PUB[ReportPublisher]
-    REPORT --> STORE[ReportStore]
+    REPORT --> STORE[OutcomeStore]
 ```
 
 Stage by stage:
@@ -139,6 +139,17 @@ and renders what came back; it computes nothing. Both properties are enforced by
 `tests/test_architecture.py`. Details:
 [GitHub workflow](github-workflow.md).
 
+The **dashboard** (`veritas.api`, and `web/` in the browser) is the third, and it
+is the same shape: it reads stored analyses, renders them as versioned DTOs, and
+calls `AnalysisPipeline.run` for the one endpoint that asks for a new one. Four
+architecture tests hold it there, including one that permits exactly one module
+to build a response from a domain model. Details:
+[dashboard](dashboard.md).
+
+`build_pipeline` and `build_provider` live in `veritas.adapters.composition`,
+which is the lowest layer both entry points may import. `veritas.cli.wiring`
+re-exports them, so the phase 4 surface and its snapshots are unchanged.
+
 ## Why the seams are where they are
 
 **Extraction is separate from verification.** Reading prose is uncertain;
@@ -175,6 +186,9 @@ Enforced by construction, not by convention:
 | The CLI has no third-party dependency | `tests/test_architecture.py` |
 | The GitHub adapter cannot compute a finding | `tests/test_architecture.py` |
 | The GitHub workflow reaches the engine only via `AnalysisPipeline.run` | `tests/test_architecture.py` |
+| The dashboard API cannot compute a finding, and reaches the engine only via `AnalysisPipeline.run` | `tests/test_architecture.py` |
+| Exactly one module turns a domain model into an API response | `tests/test_architecture.py` |
+| A stored analysis round-trips: `decode(encode(outcome)) == outcome` | `tests/unit/adapters/storage/test_codec.py` |
 | A GitHub comment without a Veritas fingerprint marker is never modified | `github/publisher.py::_ours` |
 | Exit code 1 means broken documentation; ≥ 2 means no answer | `veritas.cli.exits` |
 
@@ -183,8 +197,11 @@ Enforced by construction, not by convention:
 - **Python first, and deep.** A shallow adapter for five languages produces
   shallow findings in all five. `LanguageAdapter` is the seam that makes the
   sixth a contained change.
-- **SQLite, single writer.** Correct at the scale Veritas targets. WAL mode plus
-  one writer worker; a move to Postgres touches one adapter.
+- **SQLite, single writer, standard library.** Correct at the scale Veritas
+  targets. WAL mode plus one writer; a move to Postgres touches one adapter. No
+  ORM: the persisted shape is one JSON document per run plus the columns that
+  index it ([ADR 0009](../adr/0009-dashboard-and-persistence.md)), so persistence
+  needs no install extra at all.
 - **No authentication, no multi-tenancy, no billing.** Out of scope for v1 and
   deliberately absent rather than half-built.
 
@@ -203,4 +220,6 @@ Enforced by construction, not by convention:
 - [GitHub workflow](github-workflow.md) — stage 7 in detail: how a pull request
   becomes a review, how a repository is read, and the honest limit of an inline
   comment
+- [Dashboard](dashboard.md) — the third reader: what is persisted, what the REST
+  surface exposes, and the several things the explorer deliberately will not do
 - [Decision records](../adr/) — why each of these choices was made

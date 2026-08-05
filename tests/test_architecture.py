@@ -201,3 +201,136 @@ def test_the_github_workflow_runs_the_pipeline_rather_than_the_stages():
         assert stage not in calls, (
             f"the workflow calls .{stage}() directly; stages belong to AnalysisPipeline"
         )
+
+
+API_ROOT = SOURCE_ROOT / "api"
+
+#: The same engines the GitHub adapter may not reach into, for the same reason.
+#: The dashboard is the second surface that renders findings, and a surface that
+#: could compute one would eventually disagree with the first on the run where it
+#: mattered.
+FORBIDDEN_IN_API: frozenset[str] = FORBIDDEN_IN_GITHUB
+
+
+def api_modules() -> list[Path]:
+    """Return every module of the dashboard API."""
+    return sorted(API_ROOT.rglob("*.py"))
+
+
+def test_the_api_exists():
+    assert api_modules(), "the dashboard API was not found; the source root is wrong"
+
+
+@pytest.mark.parametrize("path", api_modules(), ids=[path.name for path in api_modules()])
+def test_the_api_never_derives_a_finding(path: Path):
+    """The dashboard renders findings. It may not be able to compute one.
+
+    Every field of every response is read off a model the engine already
+    decided. Importing the rule engine would make a second opinion possible,
+    which is the whole failure this rule exists to prevent.
+    """
+    violations = sorted(
+        module
+        for module in imported_modules(path)
+        if any(module == root or module.startswith(f"{root}.") for root in FORBIDDEN_IN_API)
+    )
+    assert not violations, (
+        f"{path.name} imports {violations}; the dashboard renders findings, "
+        f"it does not compute them"
+    )
+
+
+def test_the_api_runs_the_pipeline_rather_than_the_stages():
+    """The service must reach the engine through ``AnalysisPipeline.run``.
+
+    Sequencing belongs to the engine (``docs/adr/0007-cli-report-surface.md``).
+    A dashboard that indexed, diffed and verified for itself would be a third
+    pipeline, and "no consumer re-derives anything" would quietly become false.
+    """
+    path = API_ROOT / "service.py"
+    tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+
+    assert "veritas.analysis.pipeline" in imported_modules(path), (
+        "the analysis service does not import the pipeline"
+    )
+    calls = {
+        node.func.attr
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+    }
+    assert "run" in calls, "the analysis service never calls AnalysisPipeline.run"
+    for stage in ("index", "verify", "diff", "extract"):
+        assert stage not in calls, (
+            f"the analysis service calls .{stage}() directly; stages belong to AnalysisPipeline"
+        )
+
+
+#: The response models that describe a finding, a run or a repository. Every one
+#: of them is a projection of a domain model, so exactly one module may build
+#: one - otherwise a router could quietly add a field no model carries, and no
+#: test would notice.
+PROJECTED_SCHEMAS: frozenset[str] = frozenset(
+    {
+        "AnalysisDetailOut",
+        "AnalysisSummaryOut",
+        "ChangeOut",
+        "ClaimOut",
+        "CountsOut",
+        "DiagnosticOut",
+        "EvidenceOut",
+        "FindingOut",
+        "FindingRowOut",
+        "LocationOut",
+        "ParameterOut",
+        "RepositoryOut",
+        "SignatureOut",
+        "StatsOut",
+        "SuggestedFixOut",
+        "TargetOut",
+    }
+)
+
+
+def constructed_names(path: Path) -> set[str]:
+    """Return the plain class names ``path`` calls as constructors."""
+    tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+    return {
+        node.func.id
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+    }
+
+
+def test_only_the_mapping_module_projects_a_domain_model():
+    """One file turns models into responses, so "nothing is computed" is checkable.
+
+    ``veritas/api/mapping.py`` is the whole of it: one DTO field per model
+    attribute, no branch that decides anything. A router that assembled a
+    response itself could add a derived count or a re-ranked severity, and the
+    dashboard would have quietly grown an opinion about somebody's code.
+    """
+    for path in api_modules():
+        if path.name == "mapping.py" or path.parent.name == "schemas":
+            continue
+        offending = sorted(constructed_names(path) & PROJECTED_SCHEMAS)
+        assert not offending, (
+            f"{path.name} builds {offending}; a domain model reaches the wire through "
+            f"veritas.api.mapping, and nowhere else"
+        )
+
+
+def test_the_storage_port_does_not_live_in_the_core():
+    """``OutcomeStore`` is an analysis-layer port, and must stay one.
+
+    It takes an ``AnalysisOutcome``, which carries diagnostics, which belong to
+    ``veritas.analysis``. Moving the port into ``veritas.core`` would require
+    moving ``Diagnostic`` with it and rewriting three frozen phases - the change
+    ``docs/adr/0009-dashboard-and-persistence.md`` declines to make.
+    """
+    assert (SOURCE_ROOT / "analysis" / "storage.py").is_file(), "the storage port has moved"
+    core_ports = sorted((SOURCE_ROOT / "core" / "ports").glob("*.py"))
+    for path in core_ports:
+        source = path.read_text(encoding="utf-8")
+        assert "OutcomeStore" not in source, (
+            f"{path.name} names OutcomeStore; the port belongs to veritas.analysis"
+        )

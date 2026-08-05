@@ -1,0 +1,114 @@
+{
+  "analysis_count": 1,
+  "by_path": [
+    {
+      "actionable": 2,
+      "broken": 2,
+      "key": "src/demo/client.py",
+      "total": 7
+    },
+    {
+      "actionable": 2,
+      "broken": 2,
+      "key": "docs/guide.md",
+      "total": 5
+    }
+  ],
+  "by_rule": [
+    {
+      "actionable": 2,
+      "broken": 2,
+      "key": "V002-parameter-missing",
+      "total": 6
+    },
+    {
+      "actionable": 0,
+      "broken": 0,
+      "key": "V000-unverifiable",
+      "total": 2
+    },
+    {
+      "actionable": 0,
+      "broken": 0,
+      "key": "V003-default-mismatch",
+      "total": 1
+    },
+    {
+      "actionable": 1,
+      "broken": 1,
+      "key": "V004-return-type-mismatch",
+      "total": 1
+    },
+    {
+      "actionable": 1,
+      "broken": 1,
+      "key": "V005-constant-mismatch",
+      "total": 1
+    },
+    {
+      "actionable": 0,
+      "broken": 0,
+      "key": "V006-symbol-missing",
+      "total": 1
+    }
+  ],
+  "coverage": {
+    "claims_extracted": 12,
+    "documents_scanned": 6,
+    "files_scanned": 1,
+    "files_skipped": 0,
+    "parse_failures": 1,
+    "symbols_indexed": 5
+  },
+  "diagnostic_codes": {
+    "parse_failed": 1
+  },
+  "latest_analysis_id": "a7d416deeb73a363f838bf6a",
+  "repository": null,
+  "totals": {
+    "by_severity": {
+      "critical": 0,
+      "high": 2,
+      "low": 8,
+      "medium": 2
+    },
+    "by_verdict": {
+      "likely_stale": 0,
+      "unverifiable": 2,
+      "verified_broken": 4,
+      "verified_consistent": 6
+    }
+  },
+  "trend": [
+    {
+      "analysis_id": "a7d416deeb73a363f838bf6a",
+      "broken_count": 4,
+      "counts": {
+        "by_severity": {
+          "critical": 0,
+          "high": 2,
+          "low": 8,
+          "medium": 2
+        },
+        "by_verdict": {
+          "likely_stale": 0,
+          "unverifiable": 2,
+          "verified_broken": 4,
+          "verified_consistent": 6
+        }
+      },
+      "diagnostic_count": 1,
+      "finding_count": 12,
+      "head_revision": "WORKTREE",
+      "started_at": "2026-08-05T09:00:00Z",
+      "stats": {
+        "claims_extracted": 12,
+        "documents_scanned": 6,
+        "files_scanned": 1,
+        "files_skipped": 0,
+        "parse_failures": 1,
+        "symbols_indexed": 5
+      }
+    }
+  ]
+}

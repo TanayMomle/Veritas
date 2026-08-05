@@ -26,10 +26,10 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
 
-      # The parsing extra is not optional for development: the tree-sitter
-      # adapter and its golden snapshots are part of the suite these jobs gate.
+      # Neither extra is optional for development: the tree-sitter adapter and
+      # the dashboard API are both part of the suite these jobs gate.
       - name: Install
-        run: pip install -e ".[dev,parsing]"
+        run: pip install -e ".[dev,parsing,service]"
 
       - name: Ruff (lint)
         run: ruff check --output-format=github .
@@ -58,10 +58,10 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
 
-      # The parsing extra is not optional for development: the tree-sitter
-      # adapter and its golden snapshots are part of the suite these jobs gate.
+      # Neither extra is optional for development: the tree-sitter adapter and
+      # the dashboard API are both part of the suite these jobs gate.
       - name: Install
-        run: pip install -e ".[dev,parsing]"
+        run: pip install -e ".[dev,parsing,service]"
 
       - name: Pytest
         run: pytest --cov=veritas --cov-report=term-missing --cov-report=xml
@@ -99,3 +99,51 @@ jobs:
             echo "::error::A heavyweight dependency leaked into the core install"
             exit 1
           fi
+
+      # Persistence deliberately needs no extra: the outcome store is `sqlite3`
+      # and `json` from the standard library, which is what lets
+      # `GET /capabilities` report something other than a constant.
+      - name: Import the outcome store without extras
+        run: python -c "import veritas.adapters.storage, veritas.analysis.storage"
+
+      - name: Assert the API names its extra rather than raising ImportError
+        run: |
+          python - <<'PY'
+          from veritas.shared.errors import ConfigurationError
+          try:
+              import veritas.api  # noqa: F401
+          except ConfigurationError as error:
+              assert "service" in str(error), error
+          else:
+              raise SystemExit("importing veritas.api without its extra should have failed")
+          PY
+
+  dashboard:
+    name: Dashboard (web)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Types
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tests
+        run: npm test
+
+      - name: Build
+        run: npx vite build

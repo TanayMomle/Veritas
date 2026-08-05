@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import sys
 
+from tests.api import write_snapshot as write_api_snapshot
 from tests.cli import (
     DEMO_REPOSITORY,
     REPORT_JSON_SNAPSHOT,
@@ -39,6 +40,7 @@ from tests.golden import (
     write_golden,
 )
 from tests.parsing import fixture_table
+from tests.snapshots_api import SNAPSHOTS, render_snapshot
 from tests.verification import guide_findings, hazards_findings
 from veritas.adapters.github.checks import CheckRunRenderer
 from veritas.adapters.github.review import body_for
@@ -106,7 +108,11 @@ def main() -> int:
         f"wrote {REPORT_TEXT_SNAPSHOT} and {REPORT_JSON_SNAPSHOT} "
         f"({len(outcome.report)} findings, {len(outcome.diagnostics)} diagnostics)\n"
     )
+    for name in sorted(SNAPSHOTS):
+        write_api_snapshot(name, render_snapshot(name))
+
     sys.stdout.write(f"wrote {COMMENT_SNAPSHOT} and {CHECK_RUN_SNAPSHOT}\n")
+    sys.stdout.write(f"wrote {len(SNAPSHOTS)} dashboard responses under tests/fixtures/api/\n")
     return 0
 
 

@@ -18,6 +18,7 @@ readable.
 | [0006](0006-verification-evidence-and-abstention.md) | A verdict rests on state, a change explains it, and everything else abstains | Accepted |
 | [0007](0007-cli-report-surface.md) | Diagnostics travel beside the report, and the exit code is a verdict | Accepted |
 | [0008](0008-github-workflow-integration.md) | The forge is an outer adapter that calls the pipeline and renders its findings | Accepted |
+| [0009](0009-dashboard-and-persistence.md) | The dashboard is a second reader, and persistence is an analysis-layer port | Accepted |
 
 ## Writing a new record
 

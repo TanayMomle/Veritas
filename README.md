@@ -81,6 +81,9 @@ flowchart LR
         DB[SQLite]
         LLM[LLM provider]
     end
+    subgraph dashboard["web"]
+        UI[analysis explorer]
+    end
     subgraph engine["analysis"]
         CODE[code intelligence] --> DIFF[semantic diff]
         DOCS[claim extraction] --> LINK[linking]
@@ -94,6 +97,7 @@ flowchart LR
     end
     CLI[cli] --> engine
     API[api] --> engine
+    UI --> API
     engine --> core
     adapters --> core
 ```
@@ -107,13 +111,15 @@ veritas.core      domain models and ports; imports only veritas.shared
 veritas.analysis  the engine; imports core + shared, never adapters
 veritas.adapters  tree-sitter, git, GitHub, SQLite, LLM providers
 veritas.cli       the first production interface to the engine
+veritas.api       the dashboard's HTTP surface
 ```
 
 The consequence that matters: **the engine has no idea GitHub exists.** It runs
 against a local checkout with no network, no webhook tunnel and no database,
 which is what makes the golden-corpus test suite possible. The GitHub adapter
 calls `AnalysisPipeline` and renders what it returns — it cannot compute a
-finding, and a test proves it.
+finding, and a test proves it. The dashboard is held to the same rule, by the
+same kind of test.
 
 Further reading: [architecture overview](docs/architecture/overview.md) ·
 [domain model](docs/architecture/domain-model.md) ·
@@ -121,6 +127,7 @@ Further reading: [architecture overview](docs/architecture/overview.md) ·
 [claim extraction](docs/architecture/claim-extraction.md) ·
 [verification](docs/architecture/verification.md) ·
 [GitHub workflow](docs/architecture/github-workflow.md) ·
+[dashboard](docs/architecture/dashboard.md) ·
 [decision records](docs/adr/)
 
 ## Installation
@@ -136,12 +143,14 @@ The core install has **zero runtime dependencies**. Everything heavier is opt-in
 | Extra | Pulls | Needed for |
 | --- | --- | --- |
 | `parsing` | tree-sitter | Building symbol tables |
-| `service` | FastAPI, SQLAlchemy | Dashboard API and persistence |
+| `service` | FastAPI, uvicorn | The dashboard's HTTP surface |
 | `llm` | anthropic | Suggested fixes |
 | `embeddings` | sentence-transformers, torch (~2 GB) | Heuristic prose linking |
 
 The git and GitHub adapters need no extra: `subprocess`, `hmac`, `json` and
 `urllib` are all standard library. Reading a repository needs `git` on the path.
+**Neither does persistence** — the analysis store is `sqlite3` and `json`, so
+keeping history costs nothing a bare install does not already have.
 
 `embeddings` is deliberately separable. A CI job that only wants deterministic
 verification should not download a deep-learning stack to get it
@@ -272,6 +281,47 @@ and returns a decision, so it mounts anywhere), and no App JWT minting — a
 credential is injected, which is what a GitHub Actions job already has
 ([ADR 0008](docs/adr/0008-github-workflow-integration.md)).
 
+## In a browser
+
+The analysis explorer reads stored analyses. It is an inspection tool: there is
+nothing to configure in it, nothing to assign, and no way to change a finding.
+
+```bash
+VERITAS_DATABASE_URL=sqlite:///./veritas.db veritas-api
+```
+
+Six screens — repositories, a repository's history, one analysis, the findings
+explorer, one finding, statistics — and a REST API under `/api` whose responses
+are stable DTOs rather than domain models. Every field is one attribute of a
+model the engine already decided; exactly one module is permitted to build a
+response from one, and a test enforces it.
+
+**The dashboard adapts to the backend instead of assuming it.**
+`GET /capabilities` reports each optional behaviour with the reason it is on or
+off, and a screen that cannot work renders that reason verbatim:
+
+```
+history        unavailable   Only analyses recorded since this process started
+                             are readable, because VERITAS_DATABASE_URL does not
+                             name a durable store.
+analysis       unavailable   Set VERITAS_REPOSITORY_ROOT to the directory
+                             repositories live under.
+```
+
+That is the difference between a reader who files an issue and one who sets a
+variable. There is no screen that renders an empty table for a feature the
+deployment never had.
+
+Two things it deliberately will not do. **Findings are scoped to one analysis**,
+never searched across history — a finding that survives four pushes exists in
+four analyses, and showing it four times leaves the reader with a question the
+page cannot answer. And **no number on it is a score**: every statistic is a
+count that links back to the findings it counts.
+
+Persistence needs no extra — the store is `sqlite3` and `json`. There is no
+authentication, so the process binds loopback and an operator who wants it
+reachable has to say so ([ADR 0009](docs/adr/0009-dashboard-and-persistence.md)).
+
 ## Development
 
 ```bash
@@ -285,6 +335,12 @@ credential is injected, which is what a GitHub Actions job already has
 `mypy --strict` covers `core` and `shared` — the layers where a type error is a
 wrong finding rather than a crash.
 
+The dashboard has its own gates, and its own CI job:
+
+```bash
+cd web && npm install && npm run typecheck && npm run lint && npm test
+```
+
 ## Configuration
 
 Every setting reads from an environment variable prefixed `VERITAS_`.
@@ -293,7 +349,11 @@ Every setting reads from an environment variable prefixed `VERITAS_`.
 | --- | --- | --- |
 | `VERITAS_LOG_LEVEL` | `INFO` | `CRITICAL`–`DEBUG` |
 | `VERITAS_LOG_FORMAT` | `console` | `console` or `json` |
-| `VERITAS_DATABASE_URL` | `sqlite:///./veritas.db` | Report storage |
+| `VERITAS_DATABASE_URL` | `sqlite:///./veritas.db` | Analysis storage. `memory://` keeps nothing |
+| `VERITAS_REPOSITORY_ROOT` | — | Where the dashboard may analyse from. Unset disables `POST /analyses` |
+| `VERITAS_API_HOST` | `127.0.0.1` | Dashboard bind address |
+| `VERITAS_API_PORT` | `8000` | Dashboard port |
+| `VERITAS_API_ORIGINS` | — | Browser origins allowed to call the API |
 | `VERITAS_MAX_FILE_BYTES` | `1048576` | Skip threshold for generated/vendored files |
 | `VERITAS_ANALYSIS_TIMEOUT_SECONDS` | `120` | Per-run wall-clock bound |
 | `VERITAS_EMBEDDINGS_ENABLED` | `false` | Heuristic prose linking |
@@ -312,19 +372,15 @@ before the next begins.
 | 2 | Claim extraction — Markdown and docstrings | ✅ Complete |
 | 3 | Verification rule engine | ✅ Complete |
 | 4 | CLI and reporting | ✅ Complete |
-| 5 | **Developer workflow — git, webhooks, check runs, review comments** | ✅ Complete |
-| 6 | Dashboard, persistence and API | Planned |
+| 5 | Developer workflow — git, webhooks, check runs, review comments | ✅ Complete |
+| 6 | **Analysis explorer — persistence, REST API, dashboard** | ✅ Complete |
 | 7 | Suggested fixes, hardening | Planned |
 
-Phase 5 added one thing to the engine — an optional base revision on
-`AnalysisPipeline.run` — and everything else outside it. With `base_revision=None`
-the analysis is byte-identical to phase 4's, which is how the CLI's snapshots came
-through the phase unchanged.
-
-Persistence and the HTTP API moved again, to phase 6. They were meant to land
-beside the forge adapter as their first consumer; the forge adapter turned out not
-to need a store, and a schema designed against nobody's requirements is still
-worse than no schema.
+Phase 6 added a store, a REST surface and a browser, and nothing to the engine.
+The one thing it moved is the composition root, out of `veritas.cli.wiring` and
+into `veritas.adapters.composition`, because the dashboard is its third caller and
+`veritas.api` may not import `veritas.cli`. Every snapshot in the repository
+regenerated byte for byte, which is the evidence that it was a move.
 
 Python first, and deliberately deep. A shallow adapter for five languages
 produces shallow findings in all five; `LanguageAdapter` is the seam that makes

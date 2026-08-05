@@ -1,0 +1,47 @@
+{
+  "analysis_id": "a7d416deeb73a363f838bf6a",
+  "changes": [],
+  "claim": {
+    "asserted_signature": null,
+    "asserted_value": null,
+    "confidence": 0.9,
+    "describes": "Client.fetch.timeout",
+    "is_deterministic": true,
+    "kind": "parameter_exists",
+    "location": {
+      "end_column": null,
+      "end_line": 12,
+      "label": "docs/guide.md:12",
+      "path": "docs/guide.md",
+      "start_column": null,
+      "start_line": 12
+    },
+    "raw_text": "`timeout` | `30`",
+    "subject": "Client.fetch",
+    "target": "timeout"
+  },
+  "evidence": [
+    {
+      "actual": "self, url, timeout_s",
+      "describes": "declared as demo.client.Client.fetch(self, url, timeout_s=60) -> bytes (documented: timeout; actual: self, url, timeout_s)",
+      "expected": "timeout",
+      "location": {
+        "end_column": null,
+        "end_line": 28,
+        "label": "src/demo/client.py:18-28",
+        "path": "src/demo/client.py",
+        "start_column": null,
+        "start_line": 18
+      },
+      "summary": "declared as demo.client.Client.fetch(self, url, timeout_s=60) -> bytes"
+    }
+  ],
+  "fingerprint": "44b0dc2bd65ebd23",
+  "id": "a7d416deeb73a363f838bf6a:44b0dc2bd65ebd23",
+  "is_actionable": true,
+  "message": "demo.client.Client.fetch declares no parameter named timeout.",
+  "rule_id": "V002-parameter-missing",
+  "severity": "high",
+  "suggested_fix": null,
+  "verdict": "verified_broken"
+}

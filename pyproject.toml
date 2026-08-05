@@ -33,11 +33,16 @@ parsing = [
     "tree-sitter>=0.23,<0.26",
     "tree-sitter-python>=0.23,<0.26",
 ]
-# Persistence + HTTP surface (phase 4/5).
+# The dashboard's HTTP surface (phase 6). Persistence is deliberately absent
+# from this list: the outcome store is `sqlite3` and `json` from the standard
+# library, so keeping analysis history costs no extra install at all.
+# SQLAlchemy was declared here before a store existed and is not used - the
+# persisted shape is one JSON document per run plus the columns that index it,
+# which an object mapper has nothing to map. See
+# docs/adr/0009-dashboard-and-persistence.md.
 service = [
     "fastapi>=0.115",
     "uvicorn[standard]>=0.32",
-    "sqlalchemy>=2.0",
     "pydantic>=2.9",
 ]
 # LLM-backed remediation. Never used to decide whether documentation is wrong,
@@ -51,10 +56,15 @@ dev = [
     "pytest>=8.3",
     "pytest-cov>=6.0",
     "ruff>=0.8",
+    # Drives the dashboard API in-process. `httpx2` rather than `httpx`:
+    # Starlette's test client warns on the older one, and the suite runs with
+    # warnings as errors.
+    "httpx2>=2.9",
 ]
 
 [project.scripts]
 veritas = "veritas.cli.main:main"
+veritas-api = "veritas.api.__main__:main"
 
 [project.urls]
 Homepage = "https://github.com/veritas-dev/veritas"
@@ -102,7 +112,7 @@ src = ["src", "tests"]
 # type-checking them would either fail the build or, worse, quietly reformat the
 # thing under test. force-exclude applies the rule when pre-commit passes the
 # files by name.
-extend-exclude = ["tests/fixtures"]
+extend-exclude = ["tests/fixtures", "web"]
 force-exclude = true
 
 [tool.ruff.lint]
@@ -146,6 +156,9 @@ ignore = [
     "PLR0913", # builders exist precisely to take every field as an optional kwarg
     "PLR0917",
 ]
+# Same argument as tests/factories.py: these are builders and a composition
+# helper, and both exist to take every field the thing they build has.
+"tests/api.py" = ["ANN", "PLR0913", "PLR0917"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["veritas"]
