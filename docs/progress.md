@@ -10,7 +10,7 @@ before the next begins.
 | 0 | Domain contracts, shared kernel, tooling | ✅ Complete | `e78e472` |
 | 1 | Code intelligence — symbol table, semantic diff | ✅ Complete | `752b6db` |
 | 2 | Claim extraction — Markdown and docstrings | ✅ Complete | `706c200` |
-| 3 | Verification rule engine | ✅ Complete | — |
+| 3 | Verification rule engine | ✅ Complete | `035a5ac` |
 | 4 | Persistence, API and CLI | Next | — |
 | 5 | GitHub App — webhooks, check runs, review comments | Planned | — |
 | 6 | Dashboard | Planned | — |
