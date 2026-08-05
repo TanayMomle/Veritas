@@ -13,7 +13,7 @@ before the next begins.
 | 3 | Verification rule engine | ✅ Complete | `035a5ac` |
 | 4 | CLI and reporting | ✅ Complete | `499a39e` |
 | 5 | Developer workflow — git, webhooks, check runs, review comments | ✅ Complete | `1c81dea` |
-| 6 | Analysis explorer — persistence, REST API, dashboard | ✅ Complete | — |
+| 6 | Analysis explorer — persistence, REST API, dashboard | ✅ Complete | `a65a7f1` |
 | 7 | Suggested fixes, hardening | Planned | — |
 
 A completed phase is **frozen**: it changes only for a critical engineering
