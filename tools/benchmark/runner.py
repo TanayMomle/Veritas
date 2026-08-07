@@ -1,15 +1,17 @@
 """The workloads, and what each one is evidence about.
 
-Three, and they answer three different questions. Running only the first would
+Three groups, answering three different questions. Running only the first would
 describe this repository; running only the second would describe a generator.
 
 ``self``       how long a real repository's own documentation takes to verify
 ``synthetic``  how the cost grows with the number of modules
 ``revision``   what comparing two revisions costs over scanning one
 
-The third is the only one that exercises the double index the register calls
-debt 29, and it is the reason a comparison workload exists at all: the claim
-that a pull request pays twice should be a number, not a note.
+The third produces **two** measurements, and that is the point. A comparison
+timed on its own conflates two changes - a second index, and reading blobs
+through git rather than the filesystem - so ``git-scan`` runs the same commit
+through the same provider without a base. The difference between the pair is
+the double index the register calls debt 29, and nothing else.
 
 Nothing here writes to the repository it measures, and nothing here is allowed
 to change what Veritas computes: every workload calls
@@ -115,27 +117,29 @@ def self_scan(root: Path, settings: Settings, options: Options) -> Measurement:
     return with_peak_memory(measurement, measure_peak_memory(lambda: scan(root, settings)))
 
 
-def synthetic_scans(settings: Settings, options: Options) -> tuple[Measurement, ...]:
-    """Measure full scans of generated repositories at several sizes."""
-    measurements: list[Measurement] = []
-    for size in options.sizes:
-        directory = Path(tempfile.mkdtemp(prefix=f"veritas-bench-{size}-"))
-        work = partial(scan, directory, settings)
-        try:
-            corpora.generate(directory, modules=size)
-            measurement = measure(
-                f"synthetic-{size}",
-                f"Full scan of a generated repository of {size} modules and {size} documents.",
-                work,
-                repetitions=options.repetitions,
-                warmups=options.warmups,
-            )
-            if options.memory:
-                measurement = with_peak_memory(measurement, measure_peak_memory(work))
-            measurements.append(measurement)
-        finally:
-            shutil.rmtree(directory, ignore_errors=True)
-    return tuple(measurements)
+def synthetic_scan(settings: Settings, options: Options, size: int) -> Measurement:
+    """Measure a full scan of a generated repository of ``size`` modules.
+
+    One size per call, so a caller can report progress before each one rather
+    than after all of them - a benchmark that takes minutes and says nothing
+    until it finishes looks indistinguishable from a hung one.
+    """
+    directory = Path(tempfile.mkdtemp(prefix=f"veritas-bench-{size}-"))
+    work = partial(scan, directory, settings)
+    try:
+        corpora.generate(directory, modules=size)
+        measurement = measure(
+            f"synthetic-{size}",
+            f"Full scan of a generated repository of {size} modules and {size} documents.",
+            work,
+            repetitions=options.repetitions,
+            warmups=options.warmups,
+        )
+        if options.memory:
+            measurement = with_peak_memory(measurement, measure_peak_memory(work))
+    finally:
+        shutil.rmtree(directory, ignore_errors=True)
+    return measurement
 
 
 def revision_workloads(

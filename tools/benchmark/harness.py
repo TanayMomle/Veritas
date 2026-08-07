@@ -102,8 +102,11 @@ class Measurement:
 
     @property
     def slowest(self) -> float:
-        """The worst run kept. Reported instead of a p95 estimated from five
-        samples, which would be arithmetic dressed up as a percentile."""
+        """The worst run kept.
+
+        Reported instead of a p95, which over five samples would be arithmetic
+        dressed up as a percentile.
+        """
         return max(self.seconds)
 
     def as_dict(self) -> dict[str, object]:

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/veritas-dev/veritas/security/advisories/new
+    about: Report privately. Never open a public issue for a vulnerability.
+  - name: Known limitations
+    url: https://github.com/veritas-dev/veritas/blob/main/docs/limitations.md
+    about: Check here first — much of what looks like a bug is recorded and deliberate.

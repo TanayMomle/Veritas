@@ -14,7 +14,8 @@ import json
 
 import pytest
 
-from tools.benchmark import corpora, report
+from tools.benchmark import __main__ as entry
+from tools.benchmark import corpora, report, runner
 from tools.benchmark.harness import (
     BenchmarkRun,
     Environment,
@@ -129,6 +130,47 @@ class TestEnvironment:
         assert captured.veritas_version
         assert captured.python_version
         assert captured.taken_at.endswith("+00:00")
+
+
+class TestCommandLine:
+    """The argument surface, which is the only part of the entry point a test
+    can exercise without running a benchmark."""
+
+    def test_defaults_run_every_workload(self):
+        arguments = entry.parse_arguments([])
+        assert entry.selected(arguments.workload) == entry.WORKLOADS
+        assert arguments.sizes == runner.DEFAULT_SIZES
+        assert arguments.output is None
+
+    def test_workloads_are_repeatable_and_deduplicated(self):
+        arguments = entry.parse_arguments(["--workload", "self", "--workload", "self"])
+        assert entry.selected(arguments.workload) == ("self",)
+
+    def test_all_widens_a_narrowed_selection(self):
+        arguments = entry.parse_arguments(["--workload", "self", "--workload", "all"])
+        assert entry.selected(arguments.workload) == entry.WORKLOADS
+
+    def test_sizes_are_parsed_into_integers(self):
+        assert entry.parse_arguments(["--sizes", "10, 20 ,30"]).sizes == (10, 20, 30)
+
+    @pytest.mark.parametrize(
+        "argv",
+        [
+            ["--sizes", "ten"],
+            ["--sizes", "0"],
+            ["--repetitions", "0"],
+            ["--repetitions", "many"],
+            ["--warmups", "-1"],
+            ["--workload", "everything"],
+        ],
+    )
+    def test_bad_input_is_a_usage_error_not_a_traceback(self, argv):
+        with pytest.raises(SystemExit) as exit_info:
+            entry.parse_arguments(argv)
+        assert exit_info.value.code == 2
+
+    def test_zero_warmups_is_allowed(self):
+        assert entry.parse_arguments(["--warmups", "0"]).warmups == 0
 
 
 class TestReport:

@@ -5,14 +5,17 @@ documentation is still true: it builds a symbol table from source code, extracts
 the assertions that documentation makes about that code, and reports the ones
 the code no longer supports.
 
-Layering (enforced by review, and by the import rules in
-``docs/architecture/overview.md``)::
+Layering, enforced by ``tests/test_architecture.py`` rather than by convention -
+it parses every module and fails the build on a violation::
 
     veritas.shared    leaf utilities; imports nothing from veritas
     veritas.core      domain models and ports; imports only veritas.shared
     veritas.analysis  the engine; imports core + shared, never adapters
-    veritas.adapters  tree-sitter, GitHub, SQLite, LLM providers
-    veritas.cli       the first production interface to the engine
+    veritas.adapters  tree-sitter, git, GitHub, SQLite, LLM providers
+    veritas.cli       the command line
+    veritas.api       the dashboard's HTTP surface
+
+The reasoning is in ``docs/architecture/overview.md``.
 """
 
 import logging

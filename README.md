@@ -291,9 +291,10 @@ check-run summary in full rather than being dropped
 **Reading the repository.** `GitSourceProvider` reads a checkout that already
 exists — the one your CI checkout step produced. Veritas never clones, never
 fetches and holds no credentials for your code. The number of `git` processes it
-spends is constant in the size of the repository — six, whether that repository
-has ten files or ten thousand — because one `cat-file --batch` streams every blob
-at both revisions instead of a process per file.
+spends is constant in the size of the repository — six for a pull request,
+whether that repository has ten files or ten thousand — because one
+`cat-file --batch` streams every blob at both revisions instead of a process per
+file.
 
 What is deliberately absent: no HTTP server (the receiver takes headers and bytes
 and returns a decision, so it mounts anywhere), and no App JWT minting — a
@@ -382,8 +383,9 @@ all still report without it ([debt 41](docs/progress.md)).
 .venv/Scripts/python -m ruff check . ; .venv/Scripts/python -m mypy
 ```
 
-`mypy --strict` covers `core` and `shared` — the layers where a type error is a
-wrong finding rather than a crash.
+`mypy --strict` covers `src/veritas`, `tests` and `tools` — every line of Python
+in the repository outside the fixtures, which are input to the analyser rather
+than project code.
 
 `ruff check` runs over the whole repository. `ruff format --check` runs over
 `tools/` and `tests/unit/tools/` only: phases 0–7 were written before the

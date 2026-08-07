@@ -11,7 +11,7 @@ no job proves it, which is a weaker claim than the rows above it.
 | 3.12 | ✅ Supported | Full suite in CI on every push; the declared floor |
 | 3.13 | ✅ Supported | Full suite in CI on every push |
 | 3.14+ | ⚠️ Works, untested | No job runs it; `requires-python = ">=3.12"` does not exclude it |
-| ≤ 3.11 | ❌ Not supported | Refused at install: the code uses 3.12 generics and `type` syntax |
+| ≤ 3.11 | ❌ Not supported | Refused at install: the code uses PEP 695 generic classes (`class Page[T]`) |
 
 ## Operating systems
 

@@ -1,0 +1,57 @@
+name: False positive
+description: Veritas reported documentation as broken when it is not
+labels: ["false-positive"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The most valuable report this project can receive. A false positive costs
+        more trust than a missed finding ever recovers, so these are triaged ahead
+        of feature work.
+
+        If Veritas *missed* something instead, use the blank issue form — a false
+        negative is a recall gap, and the two are triaged differently.
+
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `veritas --version`
+      placeholder: veritas 1.0.0
+    validations:
+      required: true
+
+  - type: textarea
+    id: finding
+    attributes:
+      label: The finding
+      description: Paste it whole, including the `documented:`, `actual:` and `because:` lines.
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: documentation
+    attributes:
+      label: The documentation it is about
+      description: The sentence, table row or code block, and the file it lives in.
+      render: markdown
+    validations:
+      required: true
+
+  - type: textarea
+    id: code
+    attributes:
+      label: The code it refers to
+      description: The declaration Veritas cited, as it actually is.
+      render: python
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Smallest repository that reproduces it
+      description: >
+        Optional, and worth more than everything above put together. Two files is
+        usually enough. It becomes a regression test.

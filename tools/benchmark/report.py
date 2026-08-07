@@ -100,13 +100,15 @@ def _row(measurement: Measurement) -> str:
 
 
 def _seconds(value: float) -> str:
-    """Return a duration with three decimals, which is the resolution the
-    repetition count can actually support."""
+    """Return a duration in seconds.
+
+    Three decimals: more would be resolution five repetitions cannot support.
+    """
     return f"{value:.3f} s"
 
 
 def _bytes(value: int | None) -> str:
-    """Return a byte count in MiB, or a dash when memory was not measured."""
+    """Return a byte count in MiB, or ``n/a`` when memory was not measured."""
     if value is None:
         return "n/a"
     return f"{value / (1024 * 1024):.1f} MiB"

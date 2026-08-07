@@ -4,7 +4,8 @@ Deliberately not a pytest module. A benchmark that runs in the test suite either
 asserts a timing, which makes the suite flaky on a shared runner, or asserts
 nothing, which makes it a slow no-op. What *is* in the suite is this harness's
 own behaviour: that the corpus generator is deterministic, that the statistics
-are right, and that the report renders (``tests/unit/tools/``).
+are right, that the report renders, and that this argument surface rejects what
+it should (``tests/unit/tools/``).
 """
 
 from __future__ import annotations
@@ -42,15 +43,22 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
         help="which workloads to run (repeatable; default: all)",
     )
     parser.add_argument(
-        "--repetitions", type=int, default=DEFAULT_REPETITIONS, help="timed runs kept per workload"
+        "--repetitions",
+        type=_at_least_one,
+        default=DEFAULT_REPETITIONS,
+        help="timed runs kept per workload",
     )
     parser.add_argument(
-        "--warmups", type=int, default=DEFAULT_WARMUPS, help="runs discarded before timing"
+        "--warmups",
+        type=_non_negative,
+        default=DEFAULT_WARMUPS,
+        help="runs discarded before timing",
     )
     parser.add_argument(
         "--sizes",
-        default=",".join(str(size) for size in DEFAULT_SIZES),
-        help="module counts for the synthetic workload",
+        type=_sizes,
+        default=DEFAULT_SIZES,
+        help="comma-separated module counts for the synthetic workload",
     )
     parser.add_argument(
         "--no-memory", action="store_true", help="skip the separate tracemalloc pass"
@@ -62,6 +70,51 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
         help="directory to write benchmark.json and benchmark.md into",
     )
     return parser.parse_args(argv)
+
+
+def _at_least_one(raw: str) -> int:
+    """Return ``raw`` as a positive integer.
+
+    Raises:
+        ArgumentTypeError: If it is not one.
+    """
+    return _bounded(raw, minimum=1)
+
+
+def _non_negative(raw: str) -> int:
+    """Return ``raw`` as a non-negative integer.
+
+    Raises:
+        ArgumentTypeError: If it is not one.
+    """
+    return _bounded(raw, minimum=0)
+
+
+def _bounded(raw: str, *, minimum: int) -> int:
+    """Return ``raw`` as an integer no smaller than ``minimum``.
+
+    Raises:
+        ArgumentTypeError: If it is not an integer, or is below ``minimum``.
+    """
+    try:
+        value = int(raw)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"expected an integer, got {raw!r}") from None
+    if value < minimum:
+        raise argparse.ArgumentTypeError(f"expected at least {minimum}, got {value}")
+    return value
+
+
+def _sizes(raw: str) -> tuple[int, ...]:
+    """Return the comma-separated module counts ``raw`` names.
+
+    Validated here rather than at use, so a typo fails in argparse's own words
+    instead of as a traceback several minutes into a benchmark.
+
+    Raises:
+        ArgumentTypeError: If any entry is not a positive integer.
+    """
+    return tuple(_at_least_one(entry.strip()) for entry in raw.split(",") if entry.strip())
 
 
 def selected(argument: list[str] | None) -> tuple[str, ...]:
@@ -77,7 +130,7 @@ def main(argv: list[str] | None = None) -> int:
     options = Options(
         repetitions=arguments.repetitions,
         warmups=arguments.warmups,
-        sizes=tuple(int(size) for size in arguments.sizes.split(",") if size),
+        sizes=arguments.sizes,
         memory=not arguments.no_memory,
     )
     settings = Settings()
@@ -92,7 +145,7 @@ def main(argv: list[str] | None = None) -> int:
     if "synthetic" in workloads:
         for size in options.sizes:
             sys.stderr.write(f"running synthetic-{size}\n")
-        measurements.extend(runner.synthetic_scans(settings, options))
+            measurements.append(runner.synthetic_scan(settings, options, size))
 
     if "revision" in workloads:
         head, base = _revisions()

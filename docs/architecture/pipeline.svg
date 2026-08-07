@@ -95,12 +95,13 @@
   <text class="h" x="1076" y="120">Verification rules</text>
   <text class="t" x="1076" y="146">V001 signature</text>
   <text class="t" x="1076" y="164">V002 parameter · V003 default</text>
-  <text class="t" x="1076" y="182">V005 constant · V006 exists</text>
-  <text class="t" x="1076" y="200">V007 route · V008 example</text>
-  <text class="t" x="1076" y="230">pure functions of</text>
-  <text class="t" x="1076" y="246">(claim, context)</text>
-  <text class="k" x="1076" y="272">abstains unless it</text>
-  <text class="k" x="1076" y="288">can cite the code</text>
+  <text class="t" x="1076" y="182">V004 return type</text>
+  <text class="t" x="1076" y="200">V005 constant · V006 exists</text>
+  <text class="t" x="1076" y="218">V007 route · V008 example</text>
+  <text class="t" x="1076" y="242">pure functions of</text>
+  <text class="t" x="1076" y="258">(claim, context)</text>
+  <text class="k" x="1076" y="276">abstains unless it</text>
+  <text class="k" x="1076" y="292">can cite the code</text>
 
   <path class="edge" d="M 200 188 L 226 188" marker-end="url(#arrow)"/>
   <path class="edge" d="M 412 188 L 428 188 L 428 140 L 438 140" marker-end="url(#arrow)"/>

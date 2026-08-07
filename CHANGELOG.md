@@ -13,6 +13,38 @@ author did, and a changelog describes what a reader gets.
 `0.1.0` appears in the repository's history as a development version. It was
 never tagged and never published, so it has no section here.
 
+## [Unreleased]
+
+Bound for 1.0.1. Nothing here changes what Veritas reports: the golden
+snapshots regenerate byte for byte.
+
+### Fixed
+
+- **The documented `git` process count contradicted itself.** The README and the
+  progress notes said six per analysis; the architecture overview said three.
+  Both are true of different runs — three for a single revision, six for a pull
+  request — and neither said which.
+- **The architecture diagram listed seven of the eight verification rules.**
+  `V004-return-type-mismatch` was missing from `docs/architecture/pipeline.svg`.
+- **The README understated the type-checking scope.** `mypy --strict` covers
+  `src/veritas`, `tests` and `tools`, not only the core and shared layers.
+- **The compatibility matrix gave the wrong reason for the Python 3.12 floor.**
+  It is PEP 695 generic classes; there is no `type` statement in the tree.
+- **The package docstring credited layering enforcement to review** rather than
+  to `tests/test_architecture.py`, and omitted `veritas.api` from the layers.
+- **`python -m tools.benchmark` announced every synthetic size before running
+  any of them**, so a workload that takes minutes looked finished while it ran.
+- **Invalid benchmark arguments raised tracebacks** — and `--repetitions 0` only
+  after the first workload had already run. `--sizes` and the run counts are now
+  validated by argparse, so a typo is a usage error before any work starts.
+
+### Added
+
+- Pull request and issue templates, including a false-positive report form —
+  the report [CONTRIBUTING.md](CONTRIBUTING.md) says is triaged ahead of feature
+  work.
+- Test coverage for the benchmark command line, which previously had none.
+
 ## [1.0.0] - 2026-08-07
 
 First public release. Veritas verifies whether documentation is still true,

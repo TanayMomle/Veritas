@@ -135,8 +135,13 @@ so a CLI run is always a full scan, with the recall cost ADR 0006 documents.
 `GitSourceProvider` (`veritas.adapters.git`) is that version-control adapter. It
 reads any revision a repository on disk holds and can say what changed between
 two, which is what makes `V006`, `V008` and the `because:` line reachable. It
-spends three git processes on an analysis regardless of repository size, and it
 never clones or fetches — obtaining a checkout is somebody else's job.
+
+Its cost in git processes is **constant in the size of the repository**: three
+for a single-revision analysis (`rev-parse`, one `ls-tree`, and the long-lived
+`cat-file --batch` that streams every blob), and six for a pull request, which
+adds the second `ls-tree` and the two `diff` invocations behind `changed_paths`
+and `changed_lines`. Ten files or ten thousand, the count is the same.
 
 The **GitHub adapter** (`veritas.adapters.github`) is the second production
 interface: webhook in, review and check run out. It calls `AnalysisPipeline.run`
