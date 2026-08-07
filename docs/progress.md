@@ -14,7 +14,7 @@ before the next begins.
 | 4 | CLI and reporting | ✅ Complete | `499a39e` |
 | 5 | Developer workflow — git, webhooks, check runs, review comments | ✅ Complete | `1c81dea` |
 | 6 | Analysis explorer — persistence, REST API, dashboard | ✅ Complete | `a65a7f1` |
-| 7 | Deterministic AI assistance — prompts, providers, drafted patches | ✅ Complete | — |
+| 7 | Deterministic AI assistance — prompts, providers, drafted patches | ✅ Complete | `d671628` |
 
 A completed phase is **frozen**: it changes only for a critical engineering
 flaw, and the change is argued before it is made.
