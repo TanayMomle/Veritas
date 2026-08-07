@@ -1,0 +1,157 @@
+name: Release
+
+# A tag is the decision. Everything below re-runs from the tag rather than
+# trusting the branch build that preceded it: a release built from a commit
+# nobody re-verified is a release that inherits whatever raced into main.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  gates:
+    name: Gates (py${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install
+        run: pip install -e ".[dev,parsing,service]"
+
+      - name: Ruff (lint)
+        run: ruff check .
+
+      - name: Ruff (format, phase 8 paths)
+        run: ruff format --check tools tests/unit/tools
+
+      - name: Mypy (strict)
+        run: mypy
+
+      - name: Pytest
+        run: pytest --cov=veritas --cov-report=term-missing
+
+  dashboard:
+    name: Dashboard gates
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npx vite build
+
+  build:
+    name: Build and verify
+    needs: [gates, dashboard]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # The tag is checked against the code before anything is built. A tag that
+      # disagrees with `veritas.__version__` or with the changelog is a mistake
+      # that must not become an artefact.
+      - name: The tag agrees with the code
+        run: python -m tools.release check --tag "${GITHUB_REF_NAME}"
+
+      - name: Build
+        run: |
+          pip install build
+          python -m build
+
+      - name: Install the wheel into a clean environment
+        run: |
+          python -m venv /tmp/verify
+          /tmp/verify/bin/pip install "$(ls dist/*.whl)[parsing]"
+
+      - name: The artefact reports the tagged version
+        run: |
+          installed="$(/tmp/verify/bin/veritas --version)"
+          expected="veritas $(python -m tools.release version)"
+          test "$installed" = "$expected" || {
+            echo "::error::installed wheel reports '$installed', expected '$expected'"
+            exit 1
+          }
+
+      - name: The artefact analyses a repository
+        run: |
+          /tmp/verify/bin/veritas analyze examples/demo/before
+          /tmp/verify/bin/veritas analyze examples/demo/after --fail-on none
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: distributions
+          path: dist/
+
+  publish-github:
+    name: GitHub release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: distributions
+          path: dist
+
+      # The release body is the changelog section, not a second account of it.
+      - name: Extract the changelog section
+        run: |
+          python - <<'PY' > release-notes.md
+          import os, pathlib, re
+          version = os.environ["GITHUB_REF_NAME"].lstrip("v")
+          text = pathlib.Path("CHANGELOG.md").read_text(encoding="utf-8")
+          pattern = rf"^## \[{re.escape(version)}\].*?$(.*?)(?=^## \[|\Z)"
+          match = re.search(pattern, text, re.MULTILINE | re.DOTALL)
+          if match is None:
+              raise SystemExit(f"CHANGELOG.md has no section for {version}")
+          print(match.group(1).strip())
+          PY
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          body_path: release-notes.md
+          fail_on_unmatched_files: true
+
+  publish-pypi:
+    name: PyPI
+    needs: publish-github
+    runs-on: ubuntu-latest
+    # Guarded, and never yet run: this project has no registry credentials, so
+    # treat this job as unexercised code. Creating the `pypi` environment is the
+    # decision that turns it on, and the first release that uses it should be
+    # watched rather than assumed.
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: distributions
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1

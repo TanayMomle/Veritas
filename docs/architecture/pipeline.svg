@@ -1,0 +1,226 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 900" width="1280" height="900" role="img" aria-labelledby="title desc">
+  <title id="title">Veritas pipeline: from repository to reviewed patch</title>
+  <desc id="desc">A repository is read by a source provider; source is parsed into symbol tables and a semantic diff while documentation is extracted into claims; both meet in an analysis context where deterministic rules produce findings; the findings become a report read by the command line, a pull request and the dashboard; separately and optionally, a proven break becomes a prompt, a model drafts a patch, four checks gate it, and a human reviews it.</desc>
+  <style>
+    .bg { fill: #fcfcfe; stroke: #d9e0ea; stroke-width: 1; }
+    .box { fill: #ffffff; stroke: #c6d0dd; stroke-width: 1.2; }
+    .h { font: 600 13px "Segoe UI", "Helvetica Neue", Arial, sans-serif; fill: #16212e; }
+    .t { font: 11px "Segoe UI", "Helvetica Neue", Arial, sans-serif; fill: #55647a; }
+    .k { font: 600 11px "Segoe UI", "Helvetica Neue", Arial, sans-serif; fill: #16212e; }
+    .title { font: 600 22px "Segoe UI", "Helvetica Neue", Arial, sans-serif; fill: #16212e; }
+    .sub { font: 13px "Segoe UI", "Helvetica Neue", Arial, sans-serif; fill: #55647a; }
+    .band { font: 600 11px "Segoe UI", "Helvetica Neue", Arial, sans-serif; fill: #8494a8; letter-spacing: 1.2px; }
+    .edge { stroke: #8494a8; stroke-width: 1.6; fill: none; }
+    .edge-dash { stroke: #a86a1f; stroke-width: 1.6; fill: none; stroke-dasharray: 6 4; }
+    .note { font: 11px "Segoe UI", "Helvetica Neue", Arial, sans-serif; fill: #55647a; }
+    .noteh { font: 600 11px "Segoe UI", "Helvetica Neue", Arial, sans-serif; fill: #16212e; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8494a8"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#a86a1f"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0.5" y="0.5" width="1279" height="899"/>
+
+  <text class="title" x="32" y="46">Veritas — from repository to reviewed patch</text>
+  <text class="sub" x="32" y="70">Every verdict is decided by an abstract syntax tree. The model appears once, downstream of every decision it cannot influence.</text>
+
+  <!-- ============ band 1: analysis ============ -->
+  <text class="band" x="32" y="112">DETERMINISTIC · OFFLINE · NO NETWORK</text>
+
+  <!-- A repository -->
+  <rect class="box" x="32" y="140" width="168" height="96" rx="8"/>
+  <rect x="32" y="140" width="4" height="96" rx="2" fill="#2f6f9f"/>
+  <text class="h" x="48" y="164">Repository</text>
+  <text class="t" x="48" y="184">source (.py)</text>
+  <text class="t" x="48" y="200">docs (.md, docstrings)</text>
+  <text class="t" x="48" y="216">head, and base on a PR</text>
+
+  <!-- B source provider -->
+  <rect class="box" x="232" y="140" width="180" height="96" rx="8"/>
+  <rect x="232" y="140" width="4" height="96" rx="2" fill="#2f6f9f"/>
+  <text class="h" x="248" y="164">SourceProvider</text>
+  <text class="t" x="248" y="184">local · git · in-memory</text>
+  <text class="t" x="248" y="200">read-only, three methods</text>
+  <text class="k" x="248" y="220">reads, never clones</text>
+
+  <!-- C1 parse -->
+  <rect class="box" x="444" y="96" width="180" height="88" rx="8"/>
+  <rect x="444" y="96" width="4" height="88" rx="2" fill="#2f6f9f"/>
+  <text class="h" x="460" y="120">LanguageAdapter</text>
+  <text class="t" x="460" y="140">tree-sitter, Python</text>
+  <text class="k" x="460" y="160">parses, never executes</text>
+
+  <!-- C2 documents -->
+  <rect class="box" x="444" y="212" width="180" height="88" rx="8"/>
+  <rect x="444" y="212" width="4" height="88" rx="2" fill="#7a5cad"/>
+  <text class="h" x="460" y="236">DocumentCollector</text>
+  <text class="t" x="460" y="256">Markdown + docstrings</text>
+  <text class="t" x="460" y="276">snippets read by ast</text>
+
+  <!-- D1 symbol tables -->
+  <rect class="box" x="656" y="96" width="190" height="88" rx="8"/>
+  <rect x="656" y="96" width="4" height="88" rx="2" fill="#2f6f9f"/>
+  <text class="h" x="672" y="120">SymbolTable → ChangeSet</text>
+  <text class="t" x="672" y="140">head and base; head decides</text>
+  <text class="t" x="672" y="160">typed SemanticChange,</text>
+  <text class="t" x="672" y="176">not a text hunk</text>
+
+  <!-- D2 claims -->
+  <rect class="box" x="656" y="212" width="190" height="88" rx="8"/>
+  <rect x="656" y="212" width="4" height="88" rx="2" fill="#7a5cad"/>
+  <text class="h" x="672" y="236">ClaimExtractor → ClaimSet</text>
+  <text class="t" x="672" y="256">each claim carries its</text>
+  <text class="t" x="672" y="272">provenance</text>
+  <text class="k" x="672" y="292">may guess, never decides</text>
+
+  <!-- E context -->
+  <rect class="box" x="878" y="96" width="150" height="204" rx="8"/>
+  <rect x="878" y="96" width="4" height="204" rx="2" fill="#1f7a5a"/>
+  <text class="h" x="894" y="120">AnalysisContext</text>
+  <text class="t" x="894" y="146">symbol table</text>
+  <text class="t" x="894" y="164">change set</text>
+  <text class="t" x="894" y="182">claim set</text>
+  <text class="t" x="894" y="212">everything a rule</text>
+  <text class="t" x="894" y="228">may consult, and</text>
+  <text class="t" x="894" y="244">nothing else</text>
+
+  <!-- F rules -->
+  <rect class="box" x="1060" y="96" width="188" height="204" rx="8"/>
+  <rect x="1060" y="96" width="4" height="204" rx="2" fill="#1f7a5a"/>
+  <text class="h" x="1076" y="120">Verification rules</text>
+  <text class="t" x="1076" y="146">V001 signature</text>
+  <text class="t" x="1076" y="164">V002 parameter · V003 default</text>
+  <text class="t" x="1076" y="182">V005 constant · V006 exists</text>
+  <text class="t" x="1076" y="200">V007 route · V008 example</text>
+  <text class="t" x="1076" y="230">pure functions of</text>
+  <text class="t" x="1076" y="246">(claim, context)</text>
+  <text class="k" x="1076" y="272">abstains unless it</text>
+  <text class="k" x="1076" y="288">can cite the code</text>
+
+  <path class="edge" d="M 200 188 L 226 188" marker-end="url(#arrow)"/>
+  <path class="edge" d="M 412 188 L 428 188 L 428 140 L 438 140" marker-end="url(#arrow)"/>
+  <path class="edge" d="M 412 188 L 428 188 L 428 256 L 438 256" marker-end="url(#arrow)"/>
+  <path class="edge" d="M 624 140 L 650 140" marker-end="url(#arrow)"/>
+  <path class="edge" d="M 624 256 L 650 256" marker-end="url(#arrow)"/>
+  <path class="edge" d="M 846 140 L 862 140 L 862 198 L 872 198" marker-end="url(#arrow)"/>
+  <path class="edge" d="M 846 256 L 862 256 L 862 198 L 872 198" marker-end="url(#arrow)"/>
+  <path class="edge" d="M 1028 198 L 1054 198" marker-end="url(#arrow)"/>
+
+  <!-- ============ band 2: the answer ============ -->
+  <text class="band" x="32" y="368">THE ANSWER, AND WHO READS IT</text>
+
+  <!-- G findings -->
+  <rect class="box" x="1060" y="392" width="188" height="136" rx="8"/>
+  <rect x="1060" y="392" width="4" height="136" rx="2" fill="#1f7a5a"/>
+  <text class="h" x="1076" y="416">Findings</text>
+  <text class="t" x="1076" y="440">verified broken — citable</text>
+  <text class="t" x="1076" y="458">likely stale — never blocks</text>
+  <text class="t" x="1076" y="476">unverifiable — with a reason</text>
+  <text class="t" x="1076" y="494">verified consistent</text>
+  <text class="k" x="1076" y="512">a break must cite code</text>
+
+  <!-- H outcome -->
+  <rect class="box" x="820" y="392" width="200" height="136" rx="8"/>
+  <rect x="820" y="392" width="4" height="136" rx="2" fill="#1f7a5a"/>
+  <text class="h" x="836" y="416">AnalysisOutcome</text>
+  <text class="t" x="836" y="440">AnalysisReport</text>
+  <text class="t" x="836" y="458">+ Diagnostics, beside it</text>
+  <text class="t" x="836" y="484">what could not be read</text>
+  <text class="t" x="836" y="500">travels with what could,</text>
+  <text class="t" x="836" y="516">so zero findings is readable</text>
+
+  <!-- I surfaces -->
+  <rect class="box" x="444" y="392" width="336" height="136" rx="8"/>
+  <rect x="444" y="392" width="4" height="136" rx="2" fill="#2f6f9f"/>
+  <text class="h" x="460" y="416">Surfaces — they render, they never re-derive</text>
+  <text class="k" x="460" y="444">veritas analyze</text>
+  <text class="t" x="460" y="462">text or JSON; exit 1 = broken</text>
+  <text class="k" x="460" y="486">pull request</text>
+  <text class="t" x="460" y="504">review comments + check run</text>
+  <text class="k" x="640" y="444">dashboard</text>
+  <text class="t" x="640" y="462">REST DTOs + SQLite,</text>
+  <text class="t" x="640" y="480">capability-driven UI</text>
+
+  <path class="edge" d="M 1154 300 L 1154 386" marker-end="url(#arrow)"/>
+  <path class="edge" d="M 1060 456 L 1026 456" marker-end="url(#arrow)"/>
+  <path class="edge" d="M 820 456 L 786 456" marker-end="url(#arrow)"/>
+
+  <!-- ============ band 3: remediation ============ -->
+  <text class="band" x="32" y="580">OPTIONAL · OFF BY DEFAULT · OUTSIDE THE PIPELINE</text>
+
+  <path class="edge-dash" d="M 1154 528 L 1154 552 L 122 552 L 122 598" marker-end="url(#arrow-amber)"/>
+  <text class="k" x="600" y="540">only a VERIFIED_BROKEN, bounded finding is eligible</text>
+
+  <!-- J eligible -->
+  <rect class="box" x="32" y="604" width="176" height="116" rx="8"/>
+  <rect x="32" y="604" width="4" height="116" rx="2" fill="#a86a1f"/>
+  <text class="h" x="48" y="628">A proven break</text>
+  <text class="t" x="48" y="650">rule id, verdict,</text>
+  <text class="t" x="48" y="668">evidence, cause,</text>
+  <text class="t" x="48" y="686">the claim's own lines</text>
+  <text class="k" x="48" y="708">not the repository</text>
+
+  <!-- K prompt -->
+  <rect class="box" x="240" y="604" width="176" height="116" rx="8"/>
+  <rect x="240" y="604" width="4" height="116" rx="2" fill="#a86a1f"/>
+  <text class="h" x="256" y="628">Prompt builder</text>
+  <text class="t" x="256" y="650">a pure function of</text>
+  <text class="t" x="256" y="668">the finding</text>
+  <text class="t" x="256" y="690">PROMPT_VERSION +</text>
+  <text class="t" x="256" y="706">PROMPT_SCHEMA_VERSION</text>
+
+  <!-- L provider -->
+  <rect class="box" x="448" y="604" width="176" height="116" rx="8"/>
+  <rect x="448" y="604" width="4" height="116" rx="2" fill="#a86a1f"/>
+  <text class="h" x="464" y="628">LlmProvider</text>
+  <text class="t" x="464" y="650">OpenAI · Anthropic</text>
+  <text class="t" x="464" y="668">Gemini · Ollama</text>
+  <text class="t" x="464" y="690">urllib only —</text>
+  <text class="t" x="464" y="706">no vendor SDK</text>
+
+  <!-- M checks -->
+  <rect class="box" x="656" y="604" width="216" height="116" rx="8"/>
+  <rect x="656" y="604" width="4" height="116" rx="2" fill="#a86a1f"/>
+  <text class="h" x="672" y="628">Four checks</text>
+  <text class="t" x="672" y="650">parses into three blocks · differs</text>
+  <text class="t" x="672" y="668">from the original · edits rather</text>
+  <text class="t" x="672" y="686">than rewrites · applies where the</text>
+  <text class="k" x="672" y="704">finding says, not the model</text>
+
+  <!-- N suggestion -->
+  <rect class="box" x="904" y="604" width="164" height="116" rx="8"/>
+  <rect x="904" y="604" width="4" height="116" rx="2" fill="#a86a1f"/>
+  <text class="h" x="920" y="628">Suggestion</text>
+  <text class="t" x="920" y="650">SuggestedFix +</text>
+  <text class="t" x="920" y="668">provider, model,</text>
+  <text class="t" x="920" y="686">versions, tokens</text>
+  <text class="k" x="920" y="708">any failure → none</text>
+
+  <!-- O human -->
+  <rect class="box" x="1100" y="604" width="148" height="116" rx="8"/>
+  <rect x="1100" y="604" width="4" height="116" rx="2" fill="#b3453f"/>
+  <text class="h" x="1116" y="628">Human review</text>
+  <text class="t" x="1116" y="650">a diff a reviewer</text>
+  <text class="t" x="1116" y="668">can check against</text>
+  <text class="t" x="1116" y="686">the cited code</text>
+  <text class="k" x="1116" y="708">accepts or rejects</text>
+
+  <path class="edge" d="M 208 662 L 234 662" marker-end="url(#arrow)"/>
+  <path class="edge" d="M 416 662 L 442 662" marker-end="url(#arrow)"/>
+  <path class="edge" d="M 624 662 L 650 662" marker-end="url(#arrow)"/>
+  <path class="edge" d="M 872 662 L 898 662" marker-end="url(#arrow)"/>
+  <path class="edge" d="M 1068 662 L 1094 662" marker-end="url(#arrow)"/>
+
+  <!-- ============ notes ============ -->
+  <line x1="32" y1="762" x2="1248" y2="762" stroke="#d9e0ea" stroke-width="1"/>
+  <text class="noteh" x="32" y="790">Three properties this shape exists to guarantee</text>
+  <text class="note" x="32" y="814">1 · The engine never imports an adapter, and no surface computes a finding — enforced by tests/test_architecture.py, not by convention.</text>
+  <text class="note" x="32" y="836">2 · An analysis is deterministic, offline and free. Remediation is none of those, so it is not a pipeline stage: a caller runs it after the pipeline.</text>
+  <text class="note" x="32" y="858">3 · Ambiguity is always an abstention. UNVERIFIABLE is a reported outcome with a reason attached, never silence.</text>
+  <text class="note" x="32" y="884">ADR 0001 (deterministic verification) · ADR 0002 (hexagonal architecture) · ADR 0006 (evidence and abstention) · ADR 0010 (AI-assisted remediation)</text>
+</svg>

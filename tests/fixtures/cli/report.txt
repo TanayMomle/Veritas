@@ -1,4 +1,4 @@
-veritas 0.1.0  repo@WORKTREE
+veritas 1.0.0  repo@WORKTREE
 
 Repository
   files scanned             1

@@ -1,0 +1,181 @@
+{
+  "environment": {
+    "python_version": "3.13.2",
+    "python_implementation": "CPython",
+    "operating_system": "Windows 10.0.26200",
+    "os_release": "11",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 154 Stepping 4, GenuineIntel",
+    "cpu_count": 12,
+    "veritas_version": "1.0.0",
+    "tree_sitter_version": "0.25.2",
+    "git_commit": "f36610c",
+    "taken_at": "2026-08-07T17:08:46+00:00"
+  },
+  "warmups": 1,
+  "measurements": [
+    {
+      "name": "self-scan",
+      "description": "Full scan of the Veritas repository - real documentation, real symbol table.",
+      "repetitions": 5,
+      "seconds": [
+        1.4085989999998674,
+        1.4142598999999336,
+        1.41580080000017,
+        1.4491330999999263,
+        1.445313900000201
+      ],
+      "fastest_seconds": 1.4085989999998674,
+      "median_seconds": 1.41580080000017,
+      "slowest_seconds": 1.4491330999999263,
+      "counters": {
+        "files_scanned": 329,
+        "files_skipped": 0,
+        "parse_failures": 1,
+        "symbols_indexed": 5414,
+        "documents_scanned": 1655,
+        "claims_extracted": 489,
+        "findings": 489,
+        "broken": 8,
+        "diagnostics": 36
+      },
+      "peak_bytes": 15778273
+    },
+    {
+      "name": "synthetic-50",
+      "description": "Full scan of a generated repository of 50 modules and 50 documents.",
+      "repetitions": 5,
+      "seconds": [
+        0.18803900000011708,
+        0.18892590000018572,
+        0.18265530000007857,
+        0.18431879999980083,
+        0.18461080000020047
+      ],
+      "fastest_seconds": 0.18265530000007857,
+      "median_seconds": 0.18461080000020047,
+      "slowest_seconds": 0.18892590000018572,
+      "counters": {
+        "files_scanned": 51,
+        "files_skipped": 0,
+        "parse_failures": 0,
+        "symbols_indexed": 401,
+        "documents_scanned": 351,
+        "claims_extracted": 550,
+        "findings": 550,
+        "broken": 0,
+        "diagnostics": 50
+      },
+      "peak_bytes": 1669599
+    },
+    {
+      "name": "synthetic-200",
+      "description": "Full scan of a generated repository of 200 modules and 200 documents.",
+      "repetitions": 5,
+      "seconds": [
+        0.7008837999999287,
+        0.7094289000001481,
+        0.6943840999999793,
+        0.708640800000012,
+        0.7052550999999312
+      ],
+      "fastest_seconds": 0.6943840999999793,
+      "median_seconds": 0.7052550999999312,
+      "slowest_seconds": 0.7094289000001481,
+      "counters": {
+        "files_scanned": 201,
+        "files_skipped": 0,
+        "parse_failures": 0,
+        "symbols_indexed": 1601,
+        "documents_scanned": 1401,
+        "claims_extracted": 2200,
+        "findings": 2200,
+        "broken": 0,
+        "diagnostics": 200
+      },
+      "peak_bytes": 6828519
+    },
+    {
+      "name": "synthetic-1000",
+      "description": "Full scan of a generated repository of 1000 modules and 1000 documents.",
+      "repetitions": 5,
+      "seconds": [
+        3.620665800000097,
+        3.6236154999999144,
+        3.680855500000007,
+        3.648414300000013,
+        3.717386000000033
+      ],
+      "fastest_seconds": 3.620665800000097,
+      "median_seconds": 3.648414300000013,
+      "slowest_seconds": 3.717386000000033,
+      "counters": {
+        "files_scanned": 1001,
+        "files_skipped": 0,
+        "parse_failures": 0,
+        "symbols_indexed": 8001,
+        "documents_scanned": 7001,
+        "claims_extracted": 11000,
+        "findings": 11000,
+        "broken": 0,
+        "diagnostics": 1000
+      },
+      "peak_bytes": 36130496
+    },
+    {
+      "name": "git-scan",
+      "description": "Full scan of f36610cd8a89 read through git rather than the filesystem - the control for the comparison below.",
+      "repetitions": 5,
+      "seconds": [
+        1.4668822000001,
+        1.487082300000111,
+        1.4355756999998448,
+        1.4780298999999104,
+        1.5103791999999885
+      ],
+      "fastest_seconds": 1.4355756999998448,
+      "median_seconds": 1.4780298999999104,
+      "slowest_seconds": 1.5103791999999885,
+      "counters": {
+        "files_scanned": 315,
+        "files_skipped": 0,
+        "parse_failures": 1,
+        "symbols_indexed": 5203,
+        "documents_scanned": 1562,
+        "claims_extracted": 398,
+        "findings": 398,
+        "broken": 8,
+        "diagnostics": 30
+      },
+      "peak_bytes": 14998623
+    },
+    {
+      "name": "revision-comparison",
+      "description": "Comparison of d6716282549c with f36610cd8a89 - both revisions indexed (debt 29).",
+      "repetitions": 5,
+      "seconds": [
+        2.0861104999999043,
+        2.112897299999986,
+        2.1381229000000985,
+        2.177769699999999,
+        2.1270388999998886
+      ],
+      "fastest_seconds": 2.0861104999999043,
+      "median_seconds": 2.1270388999998886,
+      "slowest_seconds": 2.177769699999999,
+      "counters": {
+        "files_scanned": 315,
+        "files_skipped": 0,
+        "parse_failures": 1,
+        "symbols_indexed": 5203,
+        "documents_scanned": 1562,
+        "claims_extracted": 398,
+        "findings": 398,
+        "broken": 8,
+        "diagnostics": 31
+      },
+      "peak_bytes": 24278040
+    }
+  ],
+  "notes": []
+}

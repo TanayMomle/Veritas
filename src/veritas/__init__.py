@@ -19,7 +19,11 @@ import logging
 
 __all__ = ["__version__"]
 
-__version__ = "0.1.0"
+#: The one authoritative version string. `pyproject.toml` reads it through
+#: hatchling, `web/package.json` restates it for the dashboard bundle, and
+#: `CHANGELOG.md` heads its released section with it; `tests/test_release_metadata.py`
+#: fails the build if any of the three disagrees. See docs/release.md.
+__version__ = "1.0.0"
 
 # A library must not configure logging on import. Entry points call
 # veritas.shared.logging.configure_logging(); until then this keeps Python from

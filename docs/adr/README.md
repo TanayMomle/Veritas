@@ -20,6 +20,7 @@ readable.
 | [0008](0008-github-workflow-integration.md) | The forge is an outer adapter that calls the pipeline and renders its findings | Accepted |
 | [0009](0009-dashboard-and-persistence.md) | The dashboard is a second reader, and persistence is an analysis-layer port | Accepted |
 | [0010](0010-ai-assisted-remediation.md) | A model drafts the patch, over one standard-library transport | Accepted |
+| [0011](0011-release-engineering.md) | Release tooling lives outside the product, and formatting is adopted forward | Accepted |
 
 ## Writing a new record
 

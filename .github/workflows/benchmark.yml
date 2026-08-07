@@ -1,0 +1,55 @@
+name: Benchmark
+
+# Manual only, and it gates nothing.
+#
+# A hosted runner's timings vary by a factor of two or more between runs for
+# reasons that have nothing to do with the change under test. A benchmark that
+# fails a build on that gets deleted rather than fixed, so this one produces
+# evidence and no verdict. The numbers that go into docs/benchmarks/ are taken
+# on a named machine, not here - see docs/performance.md.
+on:
+  workflow_dispatch:
+    inputs:
+      repetitions:
+        description: Timed runs kept per workload
+        default: "5"
+      sizes:
+        description: Module counts for the synthetic workload
+        default: "50,200,1000"
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    name: Measure
+    runs-on: ubuntu-latest
+    steps:
+      # The revision-comparison workload needs a parent commit to compare
+      # against, and the default shallow checkout does not have one.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: pip install -e ".[dev,parsing,service]"
+
+      - name: Run the benchmark
+        run: >
+          python -m tools.benchmark
+          --output .benchmarks
+          --repetitions "${{ inputs.repetitions }}"
+          --sizes "${{ inputs.sizes }}"
+
+      - name: Summary
+        run: cat .benchmarks/benchmark.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: benchmark
+          path: .benchmarks/
+          retention-days: 30

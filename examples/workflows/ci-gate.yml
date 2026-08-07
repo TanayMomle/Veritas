@@ -1,0 +1,42 @@
+# Fail a pull request when documentation is proven wrong.
+#
+# Copy into .github/workflows/ of the repository you want checked. This is the
+# smallest useful deployment of Veritas: no server, no database, no credentials,
+# and no state between runs.
+#
+# One honest limit: this reads a single revision, so the two rules that need a
+# diff - a deleted symbol, a broken example - abstain, and no finding carries the
+# `because:` line naming the edit responsible. Running Veritas as a webhook
+# receiver gets those; see docs/deployment.md.
+
+name: Documentation
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  veritas:
+    name: Is the documentation still true?
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # The `parsing` extra is what builds the symbol table; without it Veritas
+      # reports a configuration error rather than an empty analysis.
+      - name: Install Veritas
+        run: pip install "veritas[parsing] @ git+https://github.com/veritas-dev/veritas@v1.0.0"
+
+      # Exit 1 means documentation is broken. Exit >= 2 means Veritas could not
+      # answer - a different problem, with a different owner - and the step below
+      # fails on both, which is the correct default for a gate.
+      - name: Verify documentation
+        run: veritas analyze . --fail-on broken

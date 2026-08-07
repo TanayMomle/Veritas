@@ -203,6 +203,8 @@ Enforced by construction, not by convention:
 | The analysis pipeline never runs remediation | `tests/test_architecture.py` |
 | A GitHub comment without a Veritas fingerprint marker is never modified | `github/publisher.py::_ours` |
 | Exit code 1 means broken documentation; ≥ 2 means no answer | `veritas.cli.exits` |
+| One version is authoritative, and the package, the dashboard and the changelog agree with it | `tests/test_release_metadata.py` |
+| Release tooling is in the sdist and never in the wheel | `.github/workflows/ci.yml` (`package`) |
 
 ## Deliberate boundaries
 
@@ -219,6 +221,8 @@ Enforced by construction, not by convention:
 
 ## Further reading
 
+- [Diagrams](diagrams.md) — the canonical end-to-end picture, and an index of
+  the others
 - [Domain model](domain-model.md) — the vocabulary in detail
 - [Code intelligence](code-intelligence.md) — stages 2 and 3 in detail: what the
   Python adapter extracts, what the differ will classify, and what neither will
@@ -238,3 +242,7 @@ Enforced by construction, not by convention:
   four checks between its answer and a patch, and why the provider adapters carry
   no dependency
 - [Decision records](../adr/) — why each of these choices was made
+- [Compatibility](../compatibility.md) · [Deployment](../deployment.md) ·
+  [Performance](../performance.md) · [Security](../security.md) ·
+  [Limitations](../limitations.md) — what it supports, how to run it, what it
+  costs, what it defends against, and what it does not do

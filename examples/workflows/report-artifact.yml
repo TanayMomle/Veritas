@@ -1,0 +1,45 @@
+# Report without gating, and keep the report.
+#
+# The way to introduce Veritas to a repository that has never been checked.
+# Run it for a week, read what it finds, then switch to ci-gate.yml.
+#
+# `--fail-on none` still exits non-zero when Veritas itself could not answer
+# (>= 2), which is why `continue-on-error` is not used: a broken analysis should
+# be visible, even while broken documentation is not being enforced.
+
+name: Documentation report
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    name: Documentation report
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Veritas
+        run: pip install "veritas[parsing] @ git+https://github.com/veritas-dev/veritas@v1.0.0"
+
+      # Findings on the console for a reader, and the whole report as a file for
+      # anything downstream. The JSON document is unfiltered: every finding and
+      # every diagnostic, whatever the console verbosity was.
+      - name: Analyse
+        run: |
+          veritas analyze . --fail-on none
+          veritas analyze . --fail-on none --format json --output veritas-report.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: veritas-report
+          path: veritas-report.json
+          retention-days: 14

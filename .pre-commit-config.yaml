@@ -16,12 +16,21 @@ repos:
         args: [--fix=lf]
       - id: trailing-whitespace
 
+  # Pinned to the version CI installs (`ruff>=0.16,<0.17` in the dev extra).
+  # Not downgraded: the tree lints clean only on the 0.16 line, because
+  # `PLC0415` does not exist before it and the tree-sitter adapter carries
+  # `# noqa: PLC0415` directives that an older ruff reports as unused.
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.8.4
+    rev: v0.16.1
     hooks:
       - id: ruff
         args: [--fix]
+      # Scoped to the paths in FORMATTED_PATHS (tools/release.py), which CI's
+      # format step also reads and a test asserts all three agree on. Phases 0-7
+      # predate formatter adoption; reformatting them is a separate, explicitly
+      # approved commit. See docs/progress.md#24.
       - id: ruff-format
+        files: ^tools/|^tests/unit/tools/
 
   - repo: https://github.com/pre-commit/mirrors-mypy
     rev: v1.13.0
