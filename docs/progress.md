@@ -15,7 +15,7 @@ before the next begins.
 | 5 | Developer workflow — git, webhooks, check runs, review comments | ✅ Complete | `1c81dea` |
 | 6 | Analysis explorer — persistence, REST API, dashboard | ✅ Complete | `a65a7f1` |
 | 7 | Deterministic AI assistance — prompts, providers, drafted patches | ✅ Complete | `d671628` |
-| 8 | Release engineering — packaging, benchmarks, production documentation | ✅ Complete | *pending* |
+| 8 | Release engineering — packaging, benchmarks, production documentation | ✅ Complete | `b309fd6` |
 
 A completed phase is **frozen**: it changes only for a critical engineering
 flaw, and the change is argued before it is made.
