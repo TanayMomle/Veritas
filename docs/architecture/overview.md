@@ -58,10 +58,11 @@ flowchart TD
 
     CTX --> VERIFY[ClaimVerifier rules]
     VERIFY --> FINDINGS[Findings]
-    FINDINGS --> FIX[FixGenerator<br/>optional] --> REPORT[AnalysisReport]
-    FINDINGS --> REPORT
+    FINDINGS --> REPORT[AnalysisReport]
     REPORT --> PUB[ReportPublisher]
     REPORT --> STORE[OutcomeStore]
+    FINDINGS -.-> FIX[RemediationService<br/>optional, outside the pipeline]
+    FIX -.-> SUG[Suggestion]
 ```
 
 Stage by stage:
@@ -79,8 +80,12 @@ Stage by stage:
    It abstains unless it can cite the code. Ambiguity is always an abstention.
    The head symbol table decides a verdict; a `SemanticChange` explains it, so
    the stage works identically with or without a base revision.
-6. **Remediate** — optional. Drafts replacement prose for an already-proven
-   break. It has no channel through which to alter a verdict.
+6. **Remediate** — optional, and **not part of `AnalysisPipeline`**. Drafts
+   replacement prose for an already-proven break, over a prompt built
+   deterministically from the finding's own citations. It has no channel through
+   which to alter a verdict, and four checks stand between a model's answer and a
+   patch. A caller runs it after the pipeline, the way the pull-request publisher
+   does ([remediation](remediation.md), [ADR 0010](../adr/0010-ai-assisted-remediation.md)).
 7. **Report** — one `AnalysisReport` is rendered by the CLI, serialised by the
    API, and published to a pull request. None of them re-derive anything.
 
@@ -157,10 +162,13 @@ deciding truth must not be. Splitting them lets extraction guess while
 verification stays conservative — the property [ADR 0001](../adr/0001-deterministic-verification.md)
 depends on.
 
-**Remediation is downstream of the verdict.** An LLM that decides whether
-documentation is wrong produces unfalsifiable claims. One that rewrites a
-sentence to match a signature already proven by the AST produces a diff a
-reviewer can check.
+**Remediation is downstream of the verdict, and outside the pipeline.** An LLM
+that decides whether documentation is wrong produces unfalsifiable claims. One
+that rewrites a sentence to match a signature already proven by the AST produces
+a diff a reviewer can check. It is not a pipeline stage because an analysis is
+deterministic, offline and free and a model call is none of those — folding it in
+would make all three depend on a setting, and the golden corpus depends on all
+three.
 
 **Publishing is separate from storage.** Their failure modes differ: a publish
 failure is user-visible and recoverable, a storage failure is operational.
@@ -189,6 +197,10 @@ Enforced by construction, not by convention:
 | The dashboard API cannot compute a finding, and reaches the engine only via `AnalysisPipeline.run` | `tests/test_architecture.py` |
 | Exactly one module turns a domain model into an API response | `tests/test_architecture.py` |
 | A stored analysis round-trips: `decode(encode(outcome)) == outcome` | `tests/unit/adapters/storage/test_codec.py` |
+| The AI subsystem cannot compute a finding, and cannot construct a verdict or its evidence | `tests/test_architecture.py` |
+| Only a proven, bounded break may be sent to a model | `remediation/builder.py::eligible` |
+| A patch applies at the claim's location, never at one the model chose | `remediation/service.py::draft` |
+| The analysis pipeline never runs remediation | `tests/test_architecture.py` |
 | A GitHub comment without a Veritas fingerprint marker is never modified | `github/publisher.py::_ours` |
 | Exit code 1 means broken documentation; ≥ 2 means no answer | `veritas.cli.exits` |
 
@@ -222,4 +234,7 @@ Enforced by construction, not by convention:
   comment
 - [Dashboard](dashboard.md) — the third reader: what is persisted, what the REST
   surface exposes, and the several things the explorer deliberately will not do
+- [Remediation](remediation.md) — stage 6 in detail: what a model is handed, the
+  four checks between its answer and a patch, and why the provider adapters carry
+  no dependency
 - [Decision records](../adr/) — why each of these choices was made

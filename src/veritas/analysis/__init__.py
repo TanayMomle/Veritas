@@ -11,7 +11,7 @@ the adapters and hands them in. That is what makes an end-to-end analysis
 runnable inside a unit test.
 """
 
-from veritas.analysis import code, docs, verification
+from veritas.analysis import code, docs, remediation, verification
 from veritas.analysis.diagnostics import Diagnostic, DiagnosticCode
 
-__all__ = ["Diagnostic", "DiagnosticCode", "code", "docs", "verification"]
+__all__ = ["Diagnostic", "DiagnosticCode", "code", "docs", "remediation", "verification"]

@@ -23,6 +23,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from veritas.adapters.llm import build_llm_provider
+from veritas.adapters.llm.transport import Transport
 from veritas.adapters.parsing import PythonAdapter, PythonDocstringSource
 from veritas.adapters.source import WORKTREE, LocalSourceProvider
 from veritas.analysis.code import LanguageRegistry, SymbolIndexer
@@ -35,10 +37,11 @@ from veritas.analysis.docs import (
     MarkdownSource,
 )
 from veritas.analysis.pipeline import AnalysisPipeline, Clock
+from veritas.analysis.remediation import RemediationService
 from veritas.analysis.verification import DEFAULT_RULES, RuleRegistry, VerificationEngine
 from veritas.shared.config import Settings
 
-__all__ = ["WORKTREE", "build_pipeline", "build_provider"]
+__all__ = ["WORKTREE", "build_pipeline", "build_provider", "build_remediation"]
 
 
 def build_provider(path: Path) -> LocalSourceProvider:
@@ -72,3 +75,27 @@ def build_pipeline(settings: Settings, *, clock: Clock | None = None) -> Analysi
     if clock is None:
         return AnalysisPipeline(indexer=indexer, claims=claims, engine=engine)
     return AnalysisPipeline(indexer=indexer, claims=claims, engine=engine, clock=clock)
+
+
+def build_remediation(
+    settings: Settings, *, transport: Transport | None = None
+) -> RemediationService | None:
+    """Return the remediation stage, or ``None`` when it is switched off.
+
+    Deliberately not part of :func:`build_pipeline`. An analysis is
+    deterministic, offline and free; remediation is a paid network call that may
+    fail, and folding it into the sequence every surface runs would make those
+    three properties depend on a setting. A caller that wants a drafted patch
+    runs this stage after the pipeline, the way the pull-request publisher runs
+    after it.
+
+    ``None`` rather than a no-op generator, so a caller cannot silently believe
+    it is drafting fixes that a disabled deployment is quietly dropping.
+
+    Raises:
+        ConfigurationError: If remediation is enabled and its provider is
+            unusable - an unknown name, or a missing credential.
+    """
+    if not settings.remediation_enabled:
+        return None
+    return RemediationService(provider=build_llm_provider(settings, transport=transport))

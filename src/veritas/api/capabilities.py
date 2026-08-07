@@ -216,23 +216,33 @@ def _revision_comparison() -> CapabilityOut:
 
 
 def _remediation(settings: Settings) -> CapabilityOut:
-    """Whether a finding may arrive with a suggested rewrite."""
+    """Whether a finding may arrive with a suggested rewrite.
+
+    There is no install extra to probe. Every model provider is reached over
+    :mod:`urllib.request` (``docs/adr/0010-ai-assisted-remediation.md``), so what
+    decides this capability is the configuration and nothing else - which means
+    the answer names the provider and the model a reader would have to check,
+    rather than a package.
+
+    There is deliberately no "enabled but misconfigured" branch either.
+    :class:`~veritas.shared.config.Settings` refuses to construct a deployment
+    whose provider needs a credential and has none, so the state cannot be
+    reached; a branch reporting it would be the untestable code path debt item
+    32 objects to elsewhere.
+    """
     if not settings.remediation_enabled:
         return CapabilityOut(
             name=Capability.REMEDIATION,
             available=False,
             detail="Disabled. Set VERITAS_REMEDIATION_ENABLED and an API key to enable it.",
         )
-    if not _installed("anthropic"):
-        return CapabilityOut(
-            name=Capability.REMEDIATION,
-            available=False,
-            detail="Enabled, but the 'llm' extra is not installed.",
-        )
     return CapabilityOut(
         name=Capability.REMEDIATION,
         available=True,
-        detail="Findings may carry a suggested documentation rewrite.",
+        detail=(
+            f"Findings may carry a suggested documentation rewrite, drafted by "
+            f"{settings.llm_provider} ({settings.llm_model})."
+        ),
     )
 
 

@@ -14,7 +14,7 @@ before the next begins.
 | 4 | CLI and reporting | ✅ Complete | `499a39e` |
 | 5 | Developer workflow — git, webhooks, check runs, review comments | ✅ Complete | `1c81dea` |
 | 6 | Analysis explorer — persistence, REST API, dashboard | ✅ Complete | `a65a7f1` |
-| 7 | Suggested fixes, hardening | Planned | — |
+| 7 | Deterministic AI assistance — prompts, providers, drafted patches | ✅ Complete | — |
 
 A completed phase is **frozen**: it changes only for a critical engineering
 flaw, and the change is argued before it is made.
@@ -246,6 +246,76 @@ contract (36), URL-addressable explorer state (37), search matching verdict name
 (23, widened). Each is in the register below with what it costs while it is
 missing. None is to be closed opportunistically inside another phase's work, and
 **neither performance item is to be acted on without a measurement first**.
+
+### Phase 7 — what landed
+
+A language model can now draft the repair, and it appears downstream of every
+decision that matters. A `VERIFIED_BROKEN` finding becomes a deterministic prompt
+built from its own citations, one provider answers, and four checks stand between
+that answer and a patch. Nothing under `veritas.analysis.remediation` or
+`veritas.adapters.llm` can import the verification, code-intelligence or
+claim-extraction engines, and none of them constructs a `Finding`, an `Evidence`,
+a `Reason`, a `Verdict` or a `Severity` — both are architecture tests, not
+conventions.
+
+**The engine gained nothing, and that is the point.** `AnalysisPipeline` does not
+import remediation and a test enforces it. An analysis is deterministic, offline
+and free; a model call is none of those, and folding it into the sequence every
+surface runs would make all three conditional on a setting. `build_remediation`
+returns a stage or `None`, and a caller runs it after `AnalysisPipeline.run` the
+way `PullRequestPublisher` does. Every snapshot in the repository regenerated
+byte for byte.
+
+**The metadata travels beside the fix, not inside it.** `SuggestedFix` is a
+frozen phase 0 model with four fields that three wire formats already serialise;
+provider, model, prompt version, timestamp and token usage have nowhere to go in
+it. So `Suggestion` carries the fix plus a `GenerationMetadata` — the pattern
+[ADR 0007](adr/0007-cli-report-surface.md) used for diagnostics and
+[ADR 0009](adr/0009-dashboard-and-persistence.md) used for the store.
+`RemediationService` still implements `FixGenerator`, so a report can carry a fix
+through every surface that already knows how to show one.
+
+**No vendor SDK, and therefore no install extra.** All four providers — OpenAI,
+Anthropic, Gemini, Ollama — are `urllib.request` and `json` behind the same
+`Transport` seam `adapters/github/client.py` established, so each is exercised
+against a recorded response with no key and no socket. The `llm` extra is emptied
+and kept declared; `GET /capabilities` stops probing for `anthropic` and reports
+the configured provider and model, which is now the only thing that decides the
+answer.
+
+**Two versions, because they move independently.** `PROMPT_VERSION` versions the
+wording; `PROMPT_SCHEMA_VERSION` versions the payload's shape. Rewording a task
+line breaks no parser, and adding a section can. Both are recorded on every
+suggestion.
+
+Three refusals are the design. The model never chooses **where** a patch applies:
+the location and the original text are read off the finding, never out of the
+answer. Only a **proven, bounded** break reaches a prompt — an `UNVERIFIABLE`
+finding has nothing to repair towards. And **every failure degrades to no
+suggestion**: a refusal, an unparseable answer, an outage, a replacement that
+changed nothing, or one that tried to rewrite the page.
+
+Two prompt snapshots under `tests/fixtures/remediation/` pin the layer — one
+finding with a cause, one without — so a prompt is something a reviewer reads in
+a diff rather than reconstructs from templates.
+
+One phase 0 rule was **wrong and is narrowed**: `Settings.__post_init__` demanded
+an API key whenever remediation was enabled, which was written when there was one
+provider. A local Ollama authenticates with nothing, and a placeholder credential
+invented to satisfy a validator is not a configuration. The rule is now "enabled,
+and the provider requires a key".
+
+Details: [remediation](architecture/remediation.md) ·
+[ADR 0010](adr/0010-ai-assisted-remediation.md)
+
+Phase 7 is **frozen**. Nine items were named during its review and deliberately
+not done: the second stdlib HTTP transport (40), the absent production caller
+(41), streaming (42), provider API drift (43), per-finding remediation budgets
+(44), a provider self-test (45), provider benchmarking (46), prompt batching
+(47), and suggestion persistence (48). Each is in the register below with what it
+costs while it is missing. None is to be closed opportunistically inside another
+phase's work, and **the benchmarking item is not a licence to optimise** — it
+exists because there is no measurement.
 
 ## Technical debt
 
@@ -788,6 +858,129 @@ conflict clause regressed. Closing it means a test that runs two writers and a
 reader against one file and asserts no analysis is lost, which is a test with a
 scheduler in it and needs care to keep deterministic.
 
+### 40. Two standard-library HTTP transports exist — *unscheduled*
+
+`adapters/github/client.py` and `adapters/llm/transport.py` both define
+`Request`, `Response`, `Transport` and a `urllib` sender. They are the same forty
+lines twice.
+
+*Cost until then:* a fix to one — a proxy setting, a retry policy, a redirect
+rule — reaches only its own callers. Consolidating means editing a frozen phase 5
+module for no behaviour change, which is debt 28's argument applied to a
+transport instead of a renderer. The LLM copy diverges in two ways that were
+needed rather than preferred: the timeout is per request, and a failure raises
+`IntegrationError` rather than `PublishError`. Revisit at a third HTTP adapter.
+
+### 41. Remediation has no production caller — *the phase that reopens a surface*
+
+`build_remediation` returns a working stage, and nothing calls it. The CLI does
+not draft fixes, the pull-request workflow does not attach them, and the
+dashboard reports the capability without ever showing one.
+
+*Cost today:* the feature is complete, tested and unreachable, which is the
+weakest state a subsystem can be in — it will rot without anybody noticing.
+Phase 7's scope excluded all three surfaces deliberately, and each one has its
+own decision attached rather than a wiring line: the CLI has to decide whether a
+network call belongs in an offline command; the pull request has to decide
+whether a patch is a suggested-change comment (which GitHub only accepts inside a
+diff hunk — debt 25's problem again) or a line in the summary; the dashboard has
+to decide whether a reader may spend money by clicking. Whichever surface goes
+first inherits debt 44's budget and debt 48's storage decision with it.
+
+### 42. Streaming is not in the provider port — *unscheduled*
+
+`LlmProvider.complete` waits for a whole answer. Every adapter asks its provider
+not to stream, and Ollama's request says so explicitly.
+
+*Cost today:* nothing, and deliberately so — a partial response cannot be parsed
+into a patch, and the only consumer waits for the whole answer before it can act.
+The cost arrives with a caller that wants to show a patch appearing: a progress
+indicator over remediation would need either a second port method or a callback
+threaded through the service, and neither is worth adding for a surface that does
+not exist ([debt 41](#41-remediation-has-no-production-caller--the-phase-that-reopens-a-surface)).
+
+### 43. Provider APIs drift, and the build will not notice — *unscheduled*
+
+Four request shapes and four response shapes are hand-written against four APIs
+that change. `anthropic-version` and Gemini's `v1beta` are pinned, which is the
+whole of the mitigation; OpenAI's and Ollama's shapes are not versioned at all.
+
+*Cost until then:* a provider that renames the field holding the answer produces
+an `IntegrationError` at runtime rather than a red build. The failure mode is at
+least the right one — the adapters name themselves in the error and no wrong
+patch is produced — but a recorded response is only evidence about the day it was
+recorded. Closing it means a contract test against a live API, which needs
+credentials no CI job here has, or vendor SDKs, which
+[ADR 0010](adr/0010-ai-assisted-remediation.md) rejected on stronger grounds.
+
+### 44. Remediation has no budget — *unscheduled*
+
+`RemediationService` drafts one patch per call and counts tokens after the fact.
+Nothing caps how many findings a run may draft for, how much it may spend, or how
+often a provider may be called.
+
+*Cost today:* none, because nothing calls it in a loop. The moment debt 41 is
+closed, an analysis with two hundred broken findings becomes two hundred model
+calls, and `VERITAS_LLM_MAX_OUTPUT_TOKENS` bounds each one rather than the run.
+The right shape is probably a cap on findings per run plus an ordering — most
+severe first, which `Finding.sort_key` already gives — and it belongs with the
+caller that decides what a run is.
+
+### 45. A provider cannot be checked before it is needed — *unscheduled*
+
+Nothing verifies that the configured provider, model, key and base URL actually
+work until the first finding is drafted for. `build_remediation` proves the
+settings are coherent; it proves nothing about the far end.
+
+*Cost until then:* a typo in `VERITAS_LLM_MODEL` or a revoked key is discovered
+by a run that had a patch to write, and the failure arrives as an
+`IntegrationError` in the middle of somebody's work rather than at deployment.
+Closing it means a `complete` against a minimal prompt — which is a paid call
+that a health check would repeat, so it belongs behind an explicit command
+rather than a startup probe, and that command needs a surface (debt 41).
+
+### 46. Provider behaviour is unmeasured — *unscheduled*
+
+There is no benchmark of latency, cost or answer quality across the four
+providers, and no corpus of broken findings with known-good patches to measure a
+model against. `MAX_CLAIM_LINES`, `MAX_ADDED_LINES` and `MAX_COMMIT_SUBJECT` were
+chosen by judgement.
+
+*Cost until then:* the defaults — `anthropic`, `claude-sonnet-5`, 1024 output
+tokens, 60 seconds — are reasonable rather than evidenced, and there is nothing
+to tell a reader which provider is worth its bill on their documentation. **This
+is debt 7's territory and the first step is a measurement, not a tuning pass.**
+The prompt snapshots make the input side reproducible, which is the half a
+benchmark would otherwise have to invent.
+
+### 47. Every finding costs its own request — *unscheduled*
+
+One finding, one prompt, one call. Providers that accept a batch of prompts in
+one request are not used, and neither is any concurrency.
+
+*Cost until then:* nothing, because nothing drafts in a loop yet. With debt 41
+closed it is latency and per-request overhead multiplied by the number of broken
+findings. Batching is not free to adopt: it changes what a failure means — one
+rejected request loses every patch in it — and it interacts with debt 44's budget
+and with the statelessness the port currently gets for free. Decide it with debt
+44, and after debt 46 says whether it is worth anything.
+
+### 48. A suggestion cannot be stored — *the phase that closes debt 41*
+
+`OutcomeStore` takes an `AnalysisOutcome`, and a `Suggestion` is not in one. So a
+drafted patch lives as long as the process that drafted it, and the dashboard
+cannot show one even though `SuggestedFix` is already on the wire in all three
+formats.
+
+*Cost until then:* nothing, because nothing drafts. The decision it defers is a
+real one: a suggestion is not a property of an analysis — the same finding can be
+drafted twice, by two models, at two prices — so it does not simply become a
+field on the stored outcome. It needs either its own table keyed by
+`finding_fingerprint`, or an explicit decision that suggestions are ephemeral and
+belong in a pull-request comment rather than a database. That is a schema
+decision, and a schema designed against nobody's requirements is worse than no
+schema — which is the argument phases 4 and 5 both used to defer persistence.
+
 ## Conventions
 
 - Every public component has tests. `pytest`, `mypy --strict` and `ruff` all
@@ -795,8 +988,9 @@ scheduler in it and needs care to keep deterministic.
 - Golden snapshots regenerate with
   `.venv/Scripts/python -m tests.regenerate_golden` — then the diff is read
   before it is committed. That includes the two CLI renderings under
-  `tests/fixtures/cli/`, the two GitHub renderings under `tests/fixtures/github/`
-  and the seven dashboard responses under `tests/fixtures/api/`.
+  `tests/fixtures/cli/`, the two GitHub renderings under `tests/fixtures/github/`,
+  the seven dashboard responses under `tests/fixtures/api/` and the two prompts
+  under `tests/fixtures/remediation/`.
 - The dashboard has its own gates and its own CI job: `npm run typecheck`,
   `npm run lint`, `npm test` and a production build, all from `web/`.
 - Adding a debt entry is cheaper than carrying an undocumented gap. Removing one

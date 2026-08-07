@@ -45,9 +45,14 @@ service = [
     "uvicorn[standard]>=0.32",
     "pydantic>=2.9",
 ]
-# LLM-backed remediation. Never used to decide whether documentation is wrong,
-# only to draft the replacement text for an already-proven break.
-llm = ["anthropic>=0.40"]
+# LLM-backed remediation (phase 7). Deliberately empty, and kept declared so
+# `pip install veritas[llm]` keeps working: all four providers - OpenAI,
+# Anthropic, Gemini, Ollama - are reached over `urllib.request` and `json` from
+# the standard library, so remediation costs no install at all. Four vendor SDKs
+# would be four extras, four sets of type stubs and four request shapes no
+# offline test could exercise. The `anthropic` SDK was declared here before an
+# adapter existed and is not used. See docs/adr/0010-ai-assisted-remediation.md.
+llm = []
 # Heuristic prose linking only. Pulls torch (~2 GB); never required by core.
 embeddings = ["sentence-transformers>=3.0"]
 dev = [

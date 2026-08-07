@@ -47,10 +47,11 @@ Veritas is a deterministic verifier with a heuristic assist — never the revers
 | **Remediation** | LLM, only after a break is already proven | A suggested documentation patch |
 
 The language model never decides *whether* documentation is wrong. It only
-drafts the fix for a break the AST has already proven. That constraint is the
-difference between a tool you can leave switched on and a bot your team mutes in
-a week — a false positive on a pull request costs more trust than a missed
-finding ever recovers.
+drafts the fix for a break the AST has already proven — and it is handed the
+finding's own citations, never the repository. That constraint is the difference
+between a tool you can leave switched on and a bot your team mutes in a week — a
+false positive on a pull request costs more trust than a missed finding ever
+recovers.
 
 **Precision is the product.** See
 [ADR 0001](docs/adr/0001-deterministic-verification.md).
@@ -128,6 +129,7 @@ Further reading: [architecture overview](docs/architecture/overview.md) ·
 [verification](docs/architecture/verification.md) ·
 [GitHub workflow](docs/architecture/github-workflow.md) ·
 [dashboard](docs/architecture/dashboard.md) ·
+[remediation](docs/architecture/remediation.md) ·
 [decision records](docs/adr/)
 
 ## Installation
@@ -144,13 +146,15 @@ The core install has **zero runtime dependencies**. Everything heavier is opt-in
 | --- | --- | --- |
 | `parsing` | tree-sitter | Building symbol tables |
 | `service` | FastAPI, uvicorn | The dashboard's HTTP surface |
-| `llm` | anthropic | Suggested fixes |
 | `embeddings` | sentence-transformers, torch (~2 GB) | Heuristic prose linking |
 
 The git and GitHub adapters need no extra: `subprocess`, `hmac`, `json` and
-`urllib` are all standard library. Reading a repository needs `git` on the path.
-**Neither does persistence** — the analysis store is `sqlite3` and `json`, so
-keeping history costs nothing a bare install does not already have.
+`urllib` are all standard library. **Neither does persistence, and neither do
+suggested fixes** — the analysis store is `sqlite3` and `json`, and all four
+model providers are reached over `urllib`, so both cost nothing a bare install
+does not already have. Reading a repository needs `git` on the path. The `llm`
+extra is still declared and is now empty
+([ADR 0010](docs/adr/0010-ai-assisted-remediation.md)).
 
 `embeddings` is deliberately separable. A CI job that only wants deterministic
 verification should not download a deep-learning stack to get it
@@ -322,6 +326,37 @@ Persistence needs no extra — the store is `sqlite3` and `json`. There is no
 authentication, so the process binds loopback and an operator who wants it
 reachable has to say so ([ADR 0009](docs/adr/0009-dashboard-and-persistence.md)).
 
+## Suggested fixes
+
+Off by default, and downstream of everything. A finding that is already
+`VERIFIED_BROKEN` is turned into a prompt built from its own citations, sent to
+one model, and what comes back is checked against the finding before it is called
+a patch.
+
+Four providers — OpenAI, Anthropic, Gemini, Ollama — and **no dependency**: each
+is forty lines of request-building over `urllib`, which is why every one of them
+is exercised offline against a recorded response.
+
+What the model is given is the finding: rule id, verdict, the message the reason
+table rendered, the evidence, the cause, and the documentation at the claim's own
+location. Not the repository, not the symbol table, not another finding. The
+prompt is a pure function of the finding and is pinned by a snapshot in this
+repository, so what gets sent is something a reviewer can read.
+
+Four things then have to be true before a patch exists: the answer parses into
+three complete blocks, it differs from the text it replaces, it is an edit rather
+than a new page, and — the one the model has no say in — it applies at the
+claim's location, because that is read off the finding and never out of the
+answer. A refusal, an unparseable answer or an outage all produce the same thing:
+no suggestion, and an unchanged verdict.
+
+Every suggestion records the provider, the model, both prompt versions, the
+timestamp and the token usage, so a patch read six months later can be traced to
+what wrote it ([ADR 0010](docs/adr/0010-ai-assisted-remediation.md)).
+
+Nothing wires it into a surface yet — the CLI, the pull request and the dashboard
+all still report without it ([debt 41](docs/progress.md)).
+
 ## Development
 
 ```bash
@@ -358,7 +393,12 @@ Every setting reads from an environment variable prefixed `VERITAS_`.
 | `VERITAS_ANALYSIS_TIMEOUT_SECONDS` | `120` | Per-run wall-clock bound |
 | `VERITAS_EMBEDDINGS_ENABLED` | `false` | Heuristic prose linking |
 | `VERITAS_REMEDIATION_ENABLED` | `false` | LLM fix drafting |
-| `VERITAS_LLM_API_KEY` | — | Required when remediation is enabled |
+| `VERITAS_LLM_PROVIDER` | `anthropic` | `openai`, `anthropic`, `gemini`, `ollama` |
+| `VERITAS_LLM_MODEL` | `claude-sonnet-5` | As the provider spells it |
+| `VERITAS_LLM_API_KEY` | — | Required unless the provider is keyless |
+| `VERITAS_LLM_BASE_URL` | — | The provider's own root unless set |
+| `VERITAS_LLM_TIMEOUT_SECONDS` | `60` | Per completion |
+| `VERITAS_LLM_MAX_OUTPUT_TOKENS` | `1024` | A patch plus two sentences |
 
 ## Status
 
@@ -373,14 +413,15 @@ before the next begins.
 | 3 | Verification rule engine | ✅ Complete |
 | 4 | CLI and reporting | ✅ Complete |
 | 5 | Developer workflow — git, webhooks, check runs, review comments | ✅ Complete |
-| 6 | **Analysis explorer — persistence, REST API, dashboard** | ✅ Complete |
-| 7 | Suggested fixes, hardening | Planned |
+| 6 | Analysis explorer — persistence, REST API, dashboard | ✅ Complete |
+| 7 | **Deterministic AI assistance — prompts, providers, drafted patches** | ✅ Complete |
 
-Phase 6 added a store, a REST surface and a browser, and nothing to the engine.
-The one thing it moved is the composition root, out of `veritas.cli.wiring` and
-into `veritas.adapters.composition`, because the dashboard is its third caller and
-`veritas.api` may not import `veritas.cli`. Every snapshot in the repository
-regenerated byte for byte, which is the evidence that it was a move.
+Phase 7 added the one place a language model appears, and put it downstream of
+every decision. The engine is unchanged: `AnalysisPipeline` does not import
+remediation, an architecture test says so, and every snapshot in the repository
+regenerated byte for byte. What it did change is a phase 0 rule that was written
+when there was one provider — remediation no longer demands an API key for a
+model running on your own machine.
 
 Python first, and deliberately deep. A shallow adapter for five languages
 produces shallow findings in all five; `LanguageAdapter` is the seam that makes

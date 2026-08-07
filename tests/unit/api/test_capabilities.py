@@ -11,6 +11,7 @@ from veritas.api import capabilities
 from veritas.api.capabilities import Capability, describe
 from veritas.api.dependencies import MEMORY_URL, store_for
 from veritas.shared.config import Settings
+from veritas.shared.errors import ConfigurationError
 
 
 def report(settings: Settings | None = None, *, durable: bool = True, root: str | None = "/repos"):
@@ -110,19 +111,32 @@ class TestTheWireShape:
 class TestExtras:
     """A feature switched on without its extra must say so, never crash later."""
 
-    def test_remediation_enabled_without_the_extra_is_reported(
-        self, monkeypatch: pytest.MonkeyPatch
-    ):
-        monkeypatch.setattr(capabilities, "_installed", lambda module: module != "anthropic")
+    def test_remediation_needs_no_extra_at_all(self, monkeypatch: pytest.MonkeyPatch):
+        # Every provider is reached over urllib, so there is no package whose
+        # absence could switch this off. What decides it is configuration.
+        monkeypatch.setattr(capabilities, "_installed", lambda _: False)
         settings = Settings(remediation_enabled=True, llm_api_key="key")
         found = report(settings).get(Capability.REMEDIATION)
         assert found is not None
-        assert not found.available
-        assert "'llm' extra" in found.detail
+        assert found.available
 
-    def test_remediation_with_the_extra_is_available(self, monkeypatch: pytest.MonkeyPatch):
-        monkeypatch.setattr(capabilities, "_installed", lambda _: True)
-        settings = Settings(remediation_enabled=True, llm_api_key="key")
+    def test_it_names_the_provider_and_the_model_a_reader_would_check(self):
+        settings = Settings(
+            remediation_enabled=True, llm_provider="openai", llm_model="gpt-5", llm_api_key="key"
+        )
+        found = report(settings).get(Capability.REMEDIATION)
+        assert found is not None
+        assert "openai" in found.detail
+        assert "gpt-5" in found.detail
+
+    def test_a_provider_missing_its_credential_cannot_be_configured_at_all(self):
+        # So there is no "enabled but misconfigured" capability to report: the
+        # state is refused where it is created, not described where it is read.
+        with pytest.raises(ConfigurationError):
+            Settings(remediation_enabled=True, llm_provider="openai")
+
+    def test_a_keyless_provider_is_available_without_a_credential(self):
+        settings = Settings(remediation_enabled=True, llm_provider="ollama")
         found = report(settings).get(Capability.REMEDIATION)
         assert found is not None
         assert found.available

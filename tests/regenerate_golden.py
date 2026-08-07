@@ -40,11 +40,21 @@ from tests.golden import (
     write_golden,
 )
 from tests.parsing import fixture_table
+from tests.remediation import (
+    GUIDE_PROMPT_SNAPSHOT,
+    README_PROMPT_SNAPSHOT,
+    guide_document,
+    readme_document,
+)
+from tests.remediation import removed_constant as remediable_constant
+from tests.remediation import renamed_parameter as remediable_parameter
+from tests.remediation import write_snapshot as write_prompt_snapshot
 from tests.snapshots_api import SNAPSHOTS, render_snapshot
 from tests.verification import guide_findings, hazards_findings
 from veritas.adapters.github.checks import CheckRunRenderer
 from veritas.adapters.github.review import body_for
 from veritas.analysis.code import SemanticDiffer
+from veritas.analysis.remediation import PromptBuilder
 from veritas.cli.options import AnalyzeOptions, Verbosity
 from veritas.cli.render import renderer_for
 from veritas.cli.render.json_report import JsonRenderer
@@ -94,6 +104,16 @@ def main() -> int:
         f"{check_run.title}\n\n{check_run.summary}\n\n{check_run.text}\n",
     )
 
+    builder = PromptBuilder()
+    write_prompt_snapshot(
+        GUIDE_PROMPT_SNAPSHOT,
+        builder.build(remediable_parameter(), guide_document()).render(),
+    )
+    write_prompt_snapshot(
+        README_PROMPT_SNAPSHOT,
+        builder.build(remediable_constant(), readme_document()).render(),
+    )
+
     sys.stdout.write(f"wrote {SYMBOLS_SNAPSHOT} ({len(base)} symbols)\n")
     sys.stdout.write(f"wrote {CHANGES_SNAPSHOT}\n")
     sys.stdout.write(f"wrote {CLAIMS_SNAPSHOT} ({len(claims.claims)} claims)\n")
@@ -112,6 +132,7 @@ def main() -> int:
         write_api_snapshot(name, render_snapshot(name))
 
     sys.stdout.write(f"wrote {COMMENT_SNAPSHOT} and {CHECK_RUN_SNAPSHOT}\n")
+    sys.stdout.write(f"wrote {GUIDE_PROMPT_SNAPSHOT} and {README_PROMPT_SNAPSHOT}\n")
     sys.stdout.write(f"wrote {len(SNAPSHOTS)} dashboard responses under tests/fixtures/api/\n")
     return 0
 

@@ -319,6 +319,97 @@ def test_only_the_mapping_module_projects_a_domain_model():
         )
 
 
+LLM_ROOT = SOURCE_ROOT / "adapters" / "llm"
+REMEDIATION_ROOT = SOURCE_ROOT / "analysis" / "remediation"
+
+#: The same engines the GitHub adapter and the dashboard may not reach into, and
+#: for a sharper reason: a model provider that could import the rule engine could
+#: produce a finding, which is the one thing
+#: ``docs/adr/0001-deterministic-verification.md`` exists to make impossible.
+FORBIDDEN_IN_AI: frozenset[str] = FORBIDDEN_IN_GITHUB
+
+#: What no module in the AI subsystem may construct. A suggestion is text plus a
+#: provenance record; a component that could build one of these could put a
+#: model's opinion where the engine's answer goes.
+FORBIDDEN_CONSTRUCTORS: frozenset[str] = frozenset(
+    {"Evidence", "Finding", "Reason", "SemanticChange", "Verdict", "Severity"}
+)
+
+
+def ai_modules() -> list[Path]:
+    """Return every module of the remediation stage and its provider adapters."""
+    return sorted([*REMEDIATION_ROOT.rglob("*.py"), *LLM_ROOT.rglob("*.py")])
+
+
+def test_the_ai_subsystem_exists():
+    assert ai_modules(), "the remediation subsystem was not found; the source root is wrong"
+
+
+@pytest.mark.parametrize("path", ai_modules(), ids=[path.name for path in ai_modules()])
+def test_the_ai_subsystem_cannot_reach_the_engines(path: Path):
+    """A language model drafts prose. It may not be able to decide anything.
+
+    The whole product claim is that a verdict comes from a symbol table. An AI
+    module that could import the rule engine, the indexer or the extractors
+    could reach one itself, and the ordering that makes an LLM safe here would
+    be a convention rather than a fact.
+    """
+    violations = sorted(
+        module
+        for module in imported_modules(path)
+        if any(module == root or module.startswith(f"{root}.") for root in FORBIDDEN_IN_AI)
+    )
+    assert not violations, (
+        f"{path.name} imports {violations}; the AI subsystem drafts text for findings, "
+        f"it does not compute them"
+    )
+
+
+@pytest.mark.parametrize("path", ai_modules(), ids=[path.name for path in ai_modules()])
+def test_the_ai_subsystem_never_constructs_a_verdict_or_its_evidence(path: Path):
+    """Reading a model's answer must not be able to produce a finding.
+
+    ``SuggestedFix`` is built here, deliberately - it is the one domain object a
+    drafted patch becomes. Everything that carries or justifies a verdict is
+    not, so no code path exists by which generated text becomes a citation.
+    """
+    offending = sorted(constructed_names(path) & FORBIDDEN_CONSTRUCTORS)
+    assert not offending, (
+        f"{path.name} constructs {offending}; a model's answer becomes a suggestion, "
+        f"never evidence or a verdict"
+    )
+
+
+def test_the_pipeline_does_not_run_remediation():
+    """An analysis stays deterministic, offline and free.
+
+    Remediation is a paid network call that may fail. Folding it into the
+    sequence every surface runs would make those three properties conditional on
+    configuration, and the golden corpus depends on all three.
+    """
+    reached = imported_modules(SOURCE_ROOT / "analysis" / "pipeline.py")
+    violations = sorted(module for module in reached if "remediation" in module)
+    assert not violations, (
+        f"the pipeline imports {violations}; remediation is a stage a caller runs after it"
+    )
+
+
+def test_the_provider_port_does_not_live_in_the_core():
+    """``LlmProvider`` is an analysis-layer port, and must stay one.
+
+    A ``Prompt`` and a ``Completion`` are the remediation package's nouns.
+    Promoting them into ``veritas.core`` to satisfy a pattern would put a model
+    vendor's vocabulary in the domain model - the same argument
+    ``docs/adr/0009-dashboard-and-persistence.md`` made about ``OutcomeStore``.
+    """
+    assert (REMEDIATION_ROOT / "provider.py").is_file(), "the provider port has moved"
+    for path in sorted((SOURCE_ROOT / "core" / "ports").glob("*.py")):
+        source = path.read_text(encoding="utf-8")
+        assert "LlmProvider" not in source, (
+            f"{path.name} names LlmProvider; the port belongs to veritas.analysis"
+        )
+
+
 def test_the_storage_port_does_not_live_in_the_core():
     """``OutcomeStore`` is an analysis-layer port, and must stay one.
 

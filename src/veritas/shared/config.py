@@ -22,6 +22,8 @@ from veritas.shared.logging import LogFormat
 
 __all__ = [
     "ENV_PREFIX",
+    "KEYLESS_LLM_PROVIDERS",
+    "LLM_PROVIDERS",
     "Settings",
     "load_settings",
     "reset_settings_cache",
@@ -34,6 +36,17 @@ _FALSE_VALUES: Final[frozenset[str]] = frozenset({"0", "false", "no", "off"})
 _LOG_LEVELS: Final[frozenset[str]] = frozenset({"CRITICAL", "ERROR", "WARNING", "INFO", "DEBUG"})
 _LOG_FORMATS: Final[frozenset[str]] = frozenset({"console", "json"})
 
+# The providers a remediation adapter exists for. Spelled here rather than
+# imported from ``veritas.analysis.remediation``: this module is the leaf kernel
+# and imports nothing from ``veritas``. A test asserts the two lists agree, which
+# is the cost of the layering rule and a cheaper one than inverting it.
+LLM_PROVIDERS: Final[frozenset[str]] = frozenset({"openai", "anthropic", "gemini", "ollama"})
+
+# Providers that authenticate with nothing, because they run on the machine that
+# calls them. Demanding a key for one of these would be a configuration error
+# invented to satisfy a validator.
+KEYLESS_LLM_PROVIDERS: Final[frozenset[str]] = frozenset({"ollama"})
+
 # Defaults live here rather than being read back off the class: `slots=True`
 # replaces class-level defaults with slot descriptors, so `Settings.field` is
 # not the default value.
@@ -45,7 +58,10 @@ DEFAULT_ANALYSIS_TIMEOUT_SECONDS: Final = 120
 DEFAULT_EMBEDDINGS_ENABLED: Final = False
 DEFAULT_EMBEDDING_MODEL: Final = "sentence-transformers/all-MiniLM-L6-v2"
 DEFAULT_REMEDIATION_ENABLED: Final = False
+DEFAULT_LLM_PROVIDER: Final = "anthropic"
 DEFAULT_LLM_MODEL: Final = "claude-sonnet-5"
+DEFAULT_LLM_TIMEOUT_SECONDS: Final = 60
+DEFAULT_LLM_MAX_OUTPUT_TOKENS: Final = 1024
 MINIMUM_MAX_FILE_BYTES: Final = 1024
 
 
@@ -143,15 +159,44 @@ class Settings:
 
     #: LLM-backed fix drafting. Off by default; never influences a verdict.
     remediation_enabled: bool = DEFAULT_REMEDIATION_ENABLED
+    #: Which model provider drafts a patch. One of :data:`LLM_PROVIDERS`.
+    llm_provider: str = DEFAULT_LLM_PROVIDER
     llm_model: str = DEFAULT_LLM_MODEL
     llm_api_key: str | None = field(default=None, repr=False)
+    #: The provider's API root, or ``None`` for its documented default. Set for a
+    #: self-hosted Ollama, a compatible gateway or an enterprise endpoint.
+    llm_base_url: str | None = None
+    #: How long one completion may take. Generous next to an HTTP call: a model
+    #: answers in seconds, and a remediation that times out costs a suggestion
+    #: rather than an analysis.
+    llm_timeout_seconds: int = DEFAULT_LLM_TIMEOUT_SECONDS
+    #: Upper bound on a drafted answer. A patch plus two sentences.
+    llm_max_output_tokens: int = DEFAULT_LLM_MAX_OUTPUT_TOKENS
 
     def __post_init__(self) -> None:
-        if self.remediation_enabled and not self.llm_api_key:
+        if self.llm_provider not in LLM_PROVIDERS:
+            raise ConfigurationError(
+                "Value is not one of the accepted choices",
+                variable=_env_name("llm_provider"),
+                value=self.llm_provider,
+                accepted=sorted(LLM_PROVIDERS),
+            )
+        if self.remediation_enabled and self.requires_api_key and not self.llm_api_key:
             raise ConfigurationError(
                 "Remediation is enabled but no API key was supplied",
                 required=_env_name("llm_api_key"),
+                provider=self.llm_provider,
             )
+
+    @property
+    def requires_api_key(self) -> bool:
+        """Whether the configured provider authenticates at all.
+
+        A local Ollama does not, so phase 0's flat "remediation implies a key"
+        rule became wrong the moment a second provider existed. It was written
+        when there was one, and it is narrowed here rather than dropped.
+        """
+        return self.llm_provider not in KEYLESS_LLM_PROVIDERS
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> Settings:
@@ -175,8 +220,16 @@ class Settings:
             remediation_enabled=_read_bool(
                 source, "remediation_enabled", DEFAULT_REMEDIATION_ENABLED
             ),
+            llm_provider=_read_choice(source, "llm_provider", DEFAULT_LLM_PROVIDER, LLM_PROVIDERS),
             llm_model=_read_str(source, "llm_model", DEFAULT_LLM_MODEL),
             llm_api_key=_read_optional_str(source, "llm_api_key"),
+            llm_base_url=_read_optional_str(source, "llm_base_url"),
+            llm_timeout_seconds=_read_int(
+                source, "llm_timeout_seconds", DEFAULT_LLM_TIMEOUT_SECONDS
+            ),
+            llm_max_output_tokens=_read_int(
+                source, "llm_max_output_tokens", DEFAULT_LLM_MAX_OUTPUT_TOKENS
+            ),
         )
 
     def describe(self) -> Mapping[str, object]:

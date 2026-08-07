@@ -13,6 +13,11 @@ tidiness.
 
 from __future__ import annotations
 
-from veritas.adapters.composition import WORKTREE, build_pipeline, build_provider
+from veritas.adapters.composition import (
+    WORKTREE,
+    build_pipeline,
+    build_provider,
+    build_remediation,
+)
 
-__all__ = ["WORKTREE", "build_pipeline", "build_provider"]
+__all__ = ["WORKTREE", "build_pipeline", "build_provider", "build_remediation"]
