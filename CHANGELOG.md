@@ -89,8 +89,9 @@ and API rate limiting
 - `tests/test_security.py`: a regression test per confirmed finding, each
   performing the attack rather than asserting the fix is present.
 - Test coverage for the benchmark command line, which previously had none.
-- `.claude/` and `.env.*` are ignored, so local tool state and environment files
-  cannot be committed by a repository-wide `git add`.
+- Local editor state and `.env.*` files are ignored, so environment files and
+  machine-specific configuration cannot be committed by a repository-wide
+  `git add`.
 
 ## [1.0.0] - 2026-08-07
 

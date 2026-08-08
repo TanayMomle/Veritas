@@ -24,13 +24,14 @@ htmlcov/
 .env.*
 !.env.example
 
-# Editors, assistants and OS. Local tool state is machine-specific and
-# frequently holds absolute paths or per-user permissions; none of it belongs in
-# a shared repository, and relying on a contributor's global ignore file to keep
-# it out is relying on a setting this repository cannot see.
+# Editors, tooling and OS. Local tool state is machine-specific and frequently
+# holds absolute paths or per-user permissions; none of it belongs in a shared
+# repository, and relying on a contributor's global ignore file to keep it out
+# is relying on a setting this repository cannot see. Tool directories specific
+# to one contributor's setup belong in .git/info/exclude rather than here.
 .vscode/
 .idea/
-.claude/
+.vs/
 *.swp
 .DS_Store
 Thumbs.db
