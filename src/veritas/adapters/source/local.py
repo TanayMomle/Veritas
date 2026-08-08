@@ -139,6 +139,20 @@ class LocalSourceProvider(SourceProvider):
                 "File could not be read", path=str(path), reason=error.strerror or str(error)
             ) from None
 
+    def size(self, path: PurePosixPath, revision: str) -> int | None:
+        """Return the file's byte length from its metadata, without reading it.
+
+        Raises:
+            SourceUnavailableError: If ``revision`` is not :data:`WORKTREE`, or
+                the path escapes the repository.
+        """
+        self._require_worktree(revision)
+        candidate = self._resolve(path)
+        try:
+            return candidate.stat().st_size
+        except OSError:
+            return None
+
     def changed_paths(self, base_revision: str, head_revision: str) -> tuple[PurePosixPath, ...]:
         """Always refuses: a working tree is one revision.
 
@@ -175,21 +189,35 @@ class LocalSourceProvider(SourceProvider):
         return candidate
 
     def _walk(self, directory: Path) -> Iterator[PurePosixPath]:
-        """Yield every readable file under ``directory``, symlinks excluded."""
-        try:
-            entries = sorted(directory.iterdir(), key=lambda entry: entry.name)
-        except OSError:
-            # A directory that cannot be listed contributes nothing. The files
-            # it holds are simply never scanned, and the counters say so.
-            return
-        for entry in entries:
-            if entry.is_symlink():
+        """Yield every readable file under ``directory``, symlinks excluded.
+
+        Iterative rather than recursive. A repository is untrusted input and
+        directory nesting is free to create, so a recursive walk hands an
+        attacker the interpreter's stack limit: a thousand nested directories
+        would end an analysis with a ``RecursionError`` instead of a report.
+        An explicit stack has no such ceiling, and the traversal order is
+        unchanged because the stack is seeded and extended in reverse.
+        """
+        pending = [directory]
+        while pending:
+            current = pending.pop()
+            try:
+                entries = sorted(current.iterdir(), key=lambda entry: entry.name)
+            except OSError:
+                # A directory that cannot be listed contributes nothing. The
+                # files it holds are simply never scanned, and the counters say
+                # so.
                 continue
-            if entry.is_dir():
-                if entry.name not in self._excluded:
-                    yield from self._walk(entry)
-            elif entry.is_file():
-                yield PurePosixPath(entry.relative_to(self._root).as_posix())
+            directories: list[Path] = []
+            for entry in entries:
+                if entry.is_symlink():
+                    continue
+                if entry.is_dir():
+                    if entry.name not in self._excluded:
+                        directories.append(entry)
+                elif entry.is_file():
+                    yield PurePosixPath(entry.relative_to(self._root).as_posix())
+            pending.extend(reversed(directories))
 
 
 def _matches(path: PurePosixPath, prefixes: Sequence[str]) -> bool:

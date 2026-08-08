@@ -122,6 +122,55 @@ def encode(payload: Mapping[str, Any]) -> bytes:
     return json.dumps(payload).encode("utf-8")
 
 
+class _NoRedirects(urllib.request.HTTPRedirectHandler):
+    """A redirect handler that refuses instead of following.
+
+    ``urllib`` follows redirects by default and carries every header it was
+    given to the new location - it drops only ``Content-Length`` and
+    ``Content-Type``. ``Authorization``, ``x-api-key`` and ``x-goog-api-key``
+    therefore survive a redirect **to another host**, so a compromised or
+    impersonated provider endpoint can collect the API key by answering ``302``.
+    A base URL is an operator setting and a self-hosted gateway is a documented
+    configuration, which makes that a position an attacker can plausibly hold.
+
+    No completion API redirects in normal operation, so refusing costs nothing
+    and the failure is loud.
+    """
+
+    def redirect_request(self, *arguments: object, **keywords: object) -> None:
+        """Refuse every redirect.
+
+        ``None`` tells ``urllib`` that no new request should be made, so the
+        response surfaces as the redirect status it is rather than being
+        followed. The signature is the base class's, widened: nothing here reads
+        any of it.
+        """
+
+
+def _opener() -> urllib.request.OpenerDirector:
+    """Return an opener that does not follow redirects."""
+    return urllib.request.build_opener(_NoRedirects)
+
+
+def _is_loopback(host: str | None) -> bool:
+    """Return whether ``host`` names this machine.
+
+    Compared by name rather than resolved: resolving would let a DNS answer
+    decide whether a credential may cross the network in clear text.
+
+    An IPv6 literal arrives bracketed and may carry a port - ``[::1]:11434`` -
+    so the brackets are parsed rather than stripped, which is the difference
+    between recognising the loopback address and silently refusing it.
+    """
+    if not host:
+        return False
+    if host.startswith("["):
+        name, _, _ = host[1:].partition("]")
+    else:
+        name = host.rsplit(":", 1)[0] if ":" in host else host
+    return name.lower() in {"localhost", "127.0.0.1", "::1"}
+
+
 def urllib_transport(request: Request) -> Response:
     """Send ``request`` with the standard library. The default :data:`Transport`.
 
@@ -143,10 +192,14 @@ def urllib_transport(request: Request) -> Response:
     )
     if prepared.type not in {"https", "http"}:
         raise IntegrationError("The model provider URL is not an HTTP URL", url=request.url)
+    if prepared.type == "http" and not _is_loopback(prepared.host):
+        raise IntegrationError(
+            "A model provider reached over plain HTTP must be on this machine; "
+            "the prompt and the API key would otherwise cross the network in clear text",
+            url=request.url,
+        )
     try:
-        with urllib.request.urlopen(  # noqa: S310
-            prepared, timeout=request.timeout_seconds
-        ) as answer:
+        with _opener().open(prepared, timeout=request.timeout_seconds) as answer:
             return Response(status=answer.status, body=answer.read())
     except urllib.error.HTTPError as error:
         return Response(status=error.code, body=error.read())

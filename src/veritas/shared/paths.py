@@ -17,17 +17,36 @@ from veritas.shared.errors import DomainValidationError
 
 __all__ = ["is_within", "normalize_repo_path", "relative_to_root"]
 
+#: Characters a repository path may not contain. POSIX permits every byte but
+#: ``/`` and NUL in a filename, which makes a filename an injection vector into
+#: two places Veritas writes to: a terminal, where ``\x1b[`` starts a control
+#: sequence that can erase the findings printed above it, and the field
+#: separator of :func:`~veritas.shared.text.stable_fingerprint`, where ``\x1f``
+#: lets one path impersonate a different (path, kind, subject) tuple and
+#: displace its finding during deduplication.
+#:
+#: Rejecting them here rather than escaping them at each output is deliberate:
+#: there are four renderers and one normaliser, and a name no reviewer can read
+#: unambiguously is not one Veritas should carry into a report at all. The path
+#: is reported as unanalysable instead, which is a diagnostic a human sees.
+_CONTROL_CHARACTERS = frozenset(chr(code) for code in [*range(0x20), 0x7F])
+
 
 def normalize_repo_path(path: str | PurePath) -> PurePosixPath:
     """Return ``path`` as a canonical repository-relative POSIX path.
 
     Raises:
         DomainValidationError: If the path is empty, absolute, drive-qualified,
-            or escapes the repository root via ``..``.
+            escapes the repository root via ``..``, or contains a control
+            character.
     """
     raw = str(path).strip().replace("\\", "/")
     if not raw:
         raise DomainValidationError("Repository path must not be empty")
+    if _CONTROL_CHARACTERS.intersection(raw):
+        raise DomainValidationError(
+            "Repository path must not contain control characters", path=repr(str(path))
+        )
 
     candidate = PurePosixPath(raw)
     if candidate.is_absolute() or PurePath(str(path)).drive:

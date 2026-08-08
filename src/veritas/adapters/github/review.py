@@ -34,7 +34,7 @@ from typing import Final
 
 from veritas.core.models.changes import SemanticChange
 from veritas.core.models.findings import Evidence, Finding, Verdict
-from veritas.shared.text import normalize_whitespace
+from veritas.shared.text import FINGERPRINT_LENGTH, normalize_whitespace
 
 __all__ = [
     "FINGERPRINT_PATTERN",
@@ -52,8 +52,13 @@ __all__ = [
 _MARKER: Final = "<!-- veritas:fingerprint:{fingerprint} -->"
 
 #: Recovers a fingerprint from a comment body. Anchored to the exact marker
-#: shape, so a body that merely mentions the word never matches.
-FINGERPRINT_PATTERN: Final = re.compile(r"<!--\s*veritas:fingerprint:([0-9a-f]+)\s*-->")
+#: shape, so a body that merely mentions the word never matches, and bounded to
+#: the exact digest length: a fingerprint is always ``FINGERPRINT_LENGTH`` hex
+#: characters, so accepting any other length only widens what an unrelated
+#: comment can be mistaken for.
+FINGERPRINT_PATTERN: Final = re.compile(
+    rf"<!--\s*veritas:fingerprint:([0-9a-f]{{{FINGERPRINT_LENGTH}}})\s*-->"
+)
 
 #: How a verdict is spelled in a comment. Total over the enum, and a lookup
 #: rather than a fallback: a verdict added without a label here raises rather

@@ -38,12 +38,21 @@ jobs:
       - name: Install
         run: pip install -e ".[dev,parsing,service]"
 
+      # Inputs reach the shell through the environment, never through `${{ }}`
+      # interpolation. GitHub substitutes an expression into the script before
+      # any shell parses it, so a dispatched input containing a quote and a
+      # semicolon would execute as a command with the job's token. Dispatching
+      # already requires write access, which makes this privilege laundering
+      # rather than escalation - and laundering is still worth refusing.
       - name: Run the benchmark
+        env:
+          REPETITIONS: ${{ inputs.repetitions }}
+          SIZES: ${{ inputs.sizes }}
         run: >
           python -m tools.benchmark
           --output .benchmarks
-          --repetitions "${{ inputs.repetitions }}"
-          --sizes "${{ inputs.sizes }}"
+          --repetitions "$REPETITIONS"
+          --sizes "$SIZES"
 
       - name: Summary
         run: cat .benchmarks/benchmark.md >> "$GITHUB_STEP_SUMMARY"

@@ -45,9 +45,24 @@ class TestShape:
         body = raising(NotFoundError("nothing here", thing="x")).get("/boom").json()
         assert body["error"]["context"] == {"thing": "x"}
 
-    def test_a_veritas_error_keeps_its_context(self):
-        body = raising(StorageError("broken", path="var/veritas.db")).get("/boom").json()
-        assert body["error"]["context"] == {"path": "var/veritas.db"}
+    def test_a_veritas_error_keeps_the_context_a_client_can_act_on(self):
+        body = raising(StorageError("broken", reason="disk full")).get("/boom").json()
+        assert body["error"]["context"] == {"reason": "disk full"}
+
+    def test_a_server_side_path_never_reaches_the_client(self):
+        """Where the store lives is the operator's business, not a caller's.
+
+        The endpoint is unauthenticated by design, so an error that names an
+        absolute path hands an anonymous caller the host's filesystem layout.
+        The log still gets the whole context.
+        """
+        body = (
+            raising(StorageError("broken", path="/srv/veritas/veritas.db", reason="locked"))
+            .get("/boom")
+            .json()
+        )
+        assert body["error"]["context"] == {"reason": "locked"}
+        assert "/srv/veritas" not in str(body)
 
 
 class TestClassification:

@@ -21,10 +21,16 @@ htmlcov/
 *.db-wal
 *.db-shm
 .env
+.env.*
+!.env.example
 
-# Editors and OS
+# Editors, assistants and OS. Local tool state is machine-specific and
+# frequently holds absolute paths or per-user permissions; none of it belongs in
+# a shared repository, and relying on a contributor's global ignore file to keep
+# it out is relying on a setting this repository cannot see.
 .vscode/
 .idea/
+.claude/
 *.swp
 .DS_Store
 Thumbs.db

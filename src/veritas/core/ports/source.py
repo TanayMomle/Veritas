@@ -53,6 +53,27 @@ class SourceProvider(ABC):
                 the content is not decodable text.
         """
 
+    def size(self, path: PurePosixPath, revision: str) -> int | None:
+        """Return the byte length of ``path`` at ``revision``, if it is cheap to know.
+
+        Deliberately **not** abstract, and deliberately allowed to answer
+        ``None``. A caller uses this to refuse a file *before*
+        :meth:`read_text` allocates it: the file-size ceiling exists to stop a
+        pathological repository exhausting memory, and a ceiling applied after
+        the read has already happened cannot do that.
+
+        ``None`` means "not known without reading", which is the honest answer
+        for an in-memory or streamed source. A caller must then fall back to
+        checking the length it read, which is where the ceiling was enforced
+        before this method existed - so an implementation that does not
+        override this is no worse off than it was, only no better.
+
+        Returns ``None`` when the file does not exist, for the same reason
+        :meth:`read_text` does.
+        """
+        del path, revision
+        return None
+
     @abstractmethod
     def changed_paths(self, base_revision: str, head_revision: str) -> tuple[PurePosixPath, ...]:
         """Return paths that differ between two revisions.

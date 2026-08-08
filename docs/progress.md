@@ -1139,6 +1139,84 @@ Veritas detects everywhere else. Closing it means either accepting that cost
 deliberately or generating the images in CI from a seeded database, which is a
 build step and an artefact to keep in sync.
 
+### 53. Comment ownership needs an identity to be configured — *the phase that wires the workflow*
+
+`PullRequestPublisher.identity` is the login Veritas posts as. Set, a fingerprint
+marker is honoured only on a comment that login wrote, and a forged one is
+ignored. Unset — the default — a marker alone is still accepted, which is the
+behaviour 1.0.0 shipped.
+
+*Why it defaults to permissive:* the alternative is refusing every marker whose
+author cannot be attributed, which in an unconfigured deployment means Veritas
+does not recognise **its own** comments and posts them again on every push. A
+bot that repeats itself is a bot that gets muted, which is the failure this
+whole surface is designed around.
+
+*Cost until then:* a pull-request author can compute a finding's fingerprint —
+every input to it is text they wrote — and post a comment carrying the marker
+before Veritas runs. The finding is then treated as already reported and no
+comment is posted for it. **The check run still fails**, because its conclusion
+is read from `AnalysisReport.broken` and never from comments, so the merge gate
+holds; what is lost is the reviewer-facing explanation. Closing it means the
+phase that wires the workflow into a deployment supplying `identity`, or a
+`GET /user` lookup that App installation tokens cannot make
+([debt 26](#26-the-app-cannot-authenticate-as-an-app--unscheduled)).
+Both directions are pinned by `tests/test_security.py`.
+
+### 54. The git provider cannot answer a file's size without reading it — *unscheduled*
+
+`SourceProvider.size` lets a caller refuse an oversized file before it is read.
+`LocalSourceProvider` answers it from `stat`; `GitSourceProvider` does not
+override it, so a pull-request analysis still reads a blob in full and checks
+the ceiling afterwards.
+
+*Cost until then:* the memory bound is real for the command line and the
+dashboard, and unchanged for the pull-request path — a repository can still
+commit one very large text file and have it fully resident before it is
+rejected. Closing it means a second long-lived `git cat-file --batch-check`
+process, which changes the "constant number of git processes" property the
+architecture documents, or reading the size out of the existing batch header and
+draining the payload in chunks. Neither is worth doing before a measurement says
+the pull-request path is the one at risk.
+
+### 55. Webhook deliveries are not replay-protected — *outside the current threat model*
+
+`X-GitHub-Delivery` is not read and no nonce or timestamp is kept, so a captured
+signed delivery can be replayed indefinitely. Each replay costs a full analysis.
+
+*Why it is not fixed:* the receiver is deliberately stateless — it takes headers
+and bytes and returns a decision, which is what lets it mount inside any server
+([ADR 0008](adr/0008-github-workflow-integration.md)). Replay protection needs a
+store with an eviction policy, which is a design decision about a deployment
+that does not exist yet, and the attack needs a position from which a valid
+signed delivery was captured. Recorded rather than half-built.
+
+### 56. A hardlink can reach outside the repository — *outside the current threat model*
+
+`LocalSourceProvider` skips symlinks in both directions; a hardlink to a file
+outside the tree is indistinguishable from a regular file, and `resolve()` does
+not dereference one.
+
+*Cost today:* nothing reachable through the threat model. Git cannot store a
+hardlink, so a malicious *repository* cannot carry one — it requires an attacker
+who already has write access to the filesystem being analysed, at which point
+reading a file through Veritas is the least of it. Closing it means comparing
+`st_dev`/`st_ino` link counts on every file, which costs a `stat` per file for a
+threat nobody in the model can mount.
+
+### 57. The API has no rate limit and no request-size limit — *the deployment's job, not enforced*
+
+`POST /analyses` runs a full analysis with no authentication, no concurrency cap
+and no body ceiling; nothing bounds how often it may be called.
+
+*Cost today:* bounded by the defaults rather than by code — the API binds
+loopback, `POST /analyses` does not exist without `VERITAS_REPOSITORY_ROOT`, and
+[deployment](deployment.md#3-the-analysis-explorer) requires an authenticating
+proxy in front of it. That makes this the reverse proxy's job in every
+configuration the project documents, and enforcing it in-process would duplicate
+a control the deployment already has. It becomes Veritas' problem the day the
+dashboard grows authentication, which is out of scope for 1.x.
+
 ## Conventions
 
 - Every public component has tests. `pytest`, `mypy --strict` and `ruff` all

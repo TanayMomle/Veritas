@@ -238,13 +238,17 @@ class TestTheStandardLibraryTransport:
     """The one piece of production code that opens a socket."""
 
     def send(self, monkeypatch, answer: object) -> Response:
-        def urlopen(request: object, timeout: float | None = None) -> object:
-            del request, timeout
-            if isinstance(answer, BaseException):
-                raise answer
-            return answer
+        # Patched at the opener rather than at `urlopen`: the transport builds
+        # its own opener so that redirects can be refused, and a test that still
+        # patched `urlopen` would pass while testing nothing.
+        class Opener:
+            def open(self, request: object, timeout: float | None = None) -> object:
+                del request, timeout
+                if isinstance(answer, BaseException):
+                    raise answer
+                return answer
 
-        monkeypatch.setattr(urllib.request, "urlopen", urlopen)
+        monkeypatch.setattr(urllib.request, "build_opener", lambda *_handlers: Opener())
         return urllib_transport(
             Request(method="GET", url="https://api.github.com/x", headers={})
         )

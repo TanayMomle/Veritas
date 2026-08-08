@@ -75,14 +75,17 @@ class ExistingComment:
 
     Attributes:
         identifier: GitHub's comment id, needed to update or delete it.
-        body: The comment text, which is the only place a fingerprint marker
-            can be found and therefore the only evidence of who wrote it.
+        body: The comment text, and the only place a fingerprint marker can be.
         path: The file it is attached to.
+        author: The login that posted it. A marker proves only that somebody
+            typed one - anyone commenting on the pull request can - so ownership
+            needs a second signal that a participant cannot supply.
     """
 
     identifier: int
     body: str
     path: str = ""
+    author: str = ""
 
 
 @runtime_checkable
@@ -400,16 +403,48 @@ def _comment(payload: Mapping[str, Any]) -> ExistingComment:
     not understand.
     """
     identifier = payload.get("id")
+    user = payload.get("user")
     return ExistingComment(
         identifier=identifier if isinstance(identifier, int) else 0,
         body=_string(payload.get("body")),
         path=_string(payload.get("path")),
+        author=_string(user.get("login")) if isinstance(user, Mapping) else "",
     )
 
 
 def _string(value: object) -> str:
     """Return ``value`` if it is a string, otherwise the empty string."""
     return value if isinstance(value, str) else ""
+
+
+class _NoRedirects(urllib.request.HTTPRedirectHandler):
+    """A redirect handler that refuses instead of following.
+
+    ``urllib`` carries every header except ``Content-Length`` and
+    ``Content-Type`` to a redirect target, including one on another host - so a
+    ``302`` from an API root would hand this client's ``Authorization`` header
+    to whoever sent it. A renamed repository is the only redirect GitHub issues
+    on these endpoints, and failing loudly on one is better than shipping a
+    token to an address nobody configured.
+
+    Duplicated from ``adapters/llm/transport.py`` rather than shared, on the
+    same argument as debt item 40: consolidating the two standard-library
+    transports is a change to a frozen module for no behaviour difference.
+    """
+
+    def redirect_request(self, *arguments: object, **keywords: object) -> None:
+        """Refuse every redirect.
+
+        ``None`` tells ``urllib`` that no new request should be made, so the
+        response surfaces as the redirect status it is rather than being
+        followed. The signature is the base class's, widened: nothing here reads
+        any of it.
+        """
+
+
+def _opener() -> urllib.request.OpenerDirector:
+    """Return an opener that does not follow redirects."""
+    return urllib.request.build_opener(_NoRedirects)
 
 
 def urllib_transport(request: Request) -> Response:
@@ -434,7 +469,7 @@ def urllib_transport(request: Request) -> Response:
     if prepared.type not in {"https", "http"}:
         raise PublishError("The GitHub API root is not an HTTP URL", url=request.url)
     try:
-        with urllib.request.urlopen(prepared, timeout=_TIMEOUT_SECONDS) as answer:  # noqa: S310
+        with _opener().open(prepared, timeout=_TIMEOUT_SECONDS) as answer:
             return Response(status=answer.status, body=answer.read())
     except urllib.error.HTTPError as error:
         return Response(status=error.code, body=error.read())

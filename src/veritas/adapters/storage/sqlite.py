@@ -222,12 +222,15 @@ class SqliteOutcomeStore(OutcomeStore):
                 failed. Every ``sqlite3`` failure becomes one Veritas error, so
                 no caller has to know what backs the store.
         """
+        existed = self._path.exists()
         try:
             connection = sqlite3.connect(self._path, timeout=BUSY_TIMEOUT_SECONDS)
         except sqlite3.Error as error:
             raise StorageError(
                 "The database could not be opened", path=str(self._path), reason=str(error)
             ) from None
+        if not existed:
+            _restrict(self._path)
         connection.row_factory = sqlite3.Row
         try:
             with closing(connection):
@@ -275,6 +278,26 @@ def _check_bounds(limit: int, offset: int) -> None:
     """
     if limit < 0 or offset < 0:
         raise DomainValidationError("Page bounds must not be negative", limit=limit, offset=offset)
+
+
+def _restrict(path: Path) -> None:
+    """Narrow a freshly created database to its owner.
+
+    ``sqlite3.connect`` creates the file through the process umask, which on a
+    typical host leaves it world-readable. A stored analysis holds documentation
+    excerpts and code locations from every repository analysed - not a
+    credential, but not something every account on a shared host is entitled to
+    read either.
+
+    Applied only on creation, so an operator who has deliberately widened the
+    permissions is not overruled on every connection. Failures are ignored:
+    Windows does not implement POSIX modes, and a database that opens with the
+    wrong permissions is better than one that will not open at all.
+    """
+    try:
+        path.chmod(0o600)
+    except OSError:  # pragma: no cover - platform dependent
+        return
 
 
 def _filters(repository: str | None, head_revision: str | None) -> tuple[str, tuple[Any, ...]]:

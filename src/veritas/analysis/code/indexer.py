@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 from pathlib import PurePosixPath
 
 from veritas.analysis.code.registry import LanguageRegistry
-from veritas.analysis.diagnostics import Diagnostic, DiagnosticCode
+from veritas.analysis.diagnostics import Diagnostic, DiagnosticCode, oversized_reason
 from veritas.core.models.analysis import AnalysisStats
 from veritas.core.models.location import SourceLocation
 from veritas.core.models.symbols import Symbol, SymbolTable
@@ -92,6 +92,11 @@ class SymbolIndexer:
         accumulated: _Accumulation,
     ) -> None:
         """Index one file, recording a diagnostic instead of raising."""
+        refusal = oversized_reason(provider, path, revision, self.max_file_bytes)
+        if refusal is not None:
+            accumulated.skip(DiagnosticCode.FILE_TOO_LARGE, path, refusal)
+            return
+
         try:
             source = provider.read_text(path, revision)
         except SourceUnavailableError as error:

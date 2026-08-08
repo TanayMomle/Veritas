@@ -84,6 +84,7 @@ class PullRequestPublisher:
     client: GitHubClient
     review: ReviewRenderer = field(default_factory=ReviewRenderer)
     checks: CheckRunRenderer = field(default_factory=CheckRunRenderer)
+    identity: str = ""
 
     def publish(
         self,
@@ -157,7 +158,7 @@ class PullRequestPublisher:
         """
         if not comments:
             return ((), (), ())
-        existing = _ours(self.client.list_review_comments(target))
+        existing = _ours(self.client.list_review_comments(target), self.identity)
 
         fresh: list[ReviewComment] = []
         updated: list[str] = []
@@ -181,12 +182,27 @@ class PullRequestPublisher:
         )
 
 
-def _ours(comments: Sequence[ExistingComment]) -> dict[str, ExistingComment]:
+def _ours(comments: Sequence[ExistingComment], identity: str = "") -> dict[str, ExistingComment]:
     """Return the Veritas comments among ``comments``, keyed by fingerprint.
 
     Everything without a marker is dropped here and is therefore invisible to
     every decision below - which is how "never modify a human's comment" is
     enforced by construction rather than by remembering to check.
+
+    **A marker alone is not proof of authorship.** ``Finding.fingerprint`` is a
+    digest of the rule id and the claim's own text, so the author of a pull
+    request - who wrote both the documentation and the code - can compute it
+    offline and post a comment carrying the marker before Veritas runs. Without
+    a second signal that comment is indistinguishable from one of ours: the
+    finding is treated as already reported and no comment is posted for it, and
+    a body that differs is *edited*, which means writing over a human's comment.
+
+    ``identity`` is that second signal - the login Veritas posts as. When it is
+    set, a marker is honoured only on a comment that login actually wrote, and
+    a forged one is ignored: the finding is commented on normally. When it is
+    empty the pre-1.0.1 behaviour is kept, because refusing every unattributable
+    marker would make an unconfigured deployment comment again on every push;
+    that residual is recorded in the debt register.
 
     A fingerprint seen twice keeps the first occurrence. Duplicates should not
     exist; if they do, editing only one of them is better than editing both into
@@ -194,6 +210,8 @@ def _ours(comments: Sequence[ExistingComment]) -> dict[str, ExistingComment]:
     """
     found: dict[str, ExistingComment] = {}
     for comment in comments:
+        if identity and comment.author != identity:
+            continue
         fingerprint = fingerprint_of(comment.body)
         if fingerprint is not None:
             found.setdefault(fingerprint, comment)

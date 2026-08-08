@@ -87,7 +87,29 @@ mis-signed delivery is rejected without being deserialised.
 
 The receiver takes headers and bytes and returns a decision. It is not an HTTP
 server: it mounts inside whatever the operator already runs, so Veritas neither
-chooses nor terminates TLS.
+chooses nor terminates TLS. It is also stateless, which means a captured signed
+delivery can be replayed
+([debt 55](progress.md#55-webhook-deliveries-are-not-replay-protected--outside-the-current-threat-model)).
+
+## A comment's marker is not proof of authorship
+
+Veritas recognises its own pull-request comments by a hidden
+`<!-- veritas:fingerprint:… -->` marker. That marker is **not a secret**: the
+fingerprint is a digest over the rule id and the claim's own text, and the
+author of a pull request wrote both, so it can be computed offline and typed
+into a comment by anyone participating in the review.
+
+Set `PullRequestPublisher.identity` to the login Veritas posts as. A marker is
+then honoured only on a comment that login actually wrote, and a forged one is
+ignored — the finding is commented on normally, and no comment of a human's is
+ever edited. Left unset, a marker alone is still accepted, and a pull-request
+author can suppress the inline comment for a finding they can predict.
+
+**The merge gate is unaffected either way.** A check run's conclusion is read
+from `AnalysisReport.broken` and never from comments, so a forged marker cannot
+turn a failing check green — it can only cost the reviewer an explanation. The
+reasoning, and why the permissive default was kept, is
+[debt 53](progress.md#53-comment-ownership-needs-an-identity-to-be-configured--the-phase-that-wires-the-workflow).
 
 ## Credentials
 
@@ -156,9 +178,11 @@ than migrated** — a store that half-understands its own file is worse than one
 that stops.
 
 The database file holds analysis results, which include documentation excerpts
-and code locations from the repositories analysed. It inherits the filesystem
-permissions of the directory it is created in; on a shared host, put it
-somewhere only the service account can read.
+and code locations from the repositories analysed. A database Veritas creates is
+narrowed to its owner (`0600`); one that already exists keeps whatever
+permissions it was given, so an operator who widened them deliberately is not
+overruled. Windows implements only the read-only bit, so there the directory's
+own permissions are the control.
 
 ## Supply chain
 
@@ -175,11 +199,50 @@ of `urllib` each — which was chosen partly for this reason
 Releases are built by a workflow from a tag, and the artefacts are attached to
 the GitHub release. There is no signing and no provenance attestation in 1.0.
 
+## Outbound requests do not follow redirects
+
+`urllib` carries every header except `Content-Length` and `Content-Type` to a
+redirect target, **including one on a different host** — so a `302` from a
+provider endpoint would hand it the `Authorization` or `x-goog-api-key` header.
+Both HTTP transports therefore install a handler that refuses redirects rather
+than following them; a redirect surfaces as the status it is. No completion API
+or GitHub endpoint used here redirects in normal operation.
+
+For the same reason, a provider reached over plain `http` must be on this
+machine. `http://127.0.0.1:11434` is the documented local-Ollama case;
+`http://gateway.example` is refused before anything is sent, because the prompt
+and the key would otherwise cross a network in clear text.
+
 ## Denial of service
 
-Not defended against, and the honest statement is short: the only bound on a
-pathological repository is `VERITAS_MAX_FILE_BYTES`.
+Partly bounded, and the honest statement is short.
+
+`VERITAS_MAX_FILE_BYTES` is enforced **before** a file is read wherever the
+source can answer its size from metadata — a working tree, which is the command
+line and the dashboard. The git-backed provider used on a pull request cannot
+answer without reading, so there the ceiling is still applied to what was read
+([debt 54](progress.md#54-the-git-provider-cannot-answer-a-files-size-without-reading-it--unscheduled)).
+
 `VERITAS_ANALYSIS_TIMEOUT_SECONDS` is read and not enforced
-([debt 18](progress.md#18-analysis_timeout_seconds-is-still-unenforced--unscheduled)).
+([debt 18](progress.md#18-analysis_timeout_seconds-is-still-unenforced--unscheduled)),
+and the dashboard has no rate limit
+([debt 57](progress.md#57-the-api-has-no-rate-limit-and-no-request-size-limit--the-deployments-job-not-enforced)).
 Run analysis inside a job that has its own wall-clock limit — which a CI job
-already does.
+already does — and put a proxy in front of the dashboard.
+
+Directory nesting is not a stack hazard: the walk is iterative, so a repository
+cannot end an analysis with a `RecursionError` by nesting directories.
+
+## Repository paths may not contain control characters
+
+A path is rendered verbatim into terminal output, into a pull-request comment,
+and into the field separator of a finding's fingerprint. POSIX permits every
+byte but `/` and NUL in a filename, which makes a filename an injection vector
+into all three: `\x1b[` starts a terminal control sequence that can erase the
+findings printed above it, and `\x1f` is the separator
+`stable_fingerprint` joins its parts with, so one path can be made to collide
+with a different claim and displace its finding during deduplication.
+
+`normalize_repo_path` rejects control characters outright. The file is reported
+as unanalysable — a diagnostic a human reads — rather than carried into a report
+under a name nobody can read unambiguously.

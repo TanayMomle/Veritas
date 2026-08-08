@@ -17,6 +17,7 @@ holding a secret.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from typing import Final, cast
 
 from fastapi import FastAPI, Request, status
@@ -90,11 +91,25 @@ _STATUS: Final[tuple[tuple[type[VeritasError], int, str], ...]] = (
 )
 
 
+#: Context keys that never cross the HTTP boundary. A ``VeritasError`` carries
+#: structured context for the *log*, where an absolute path is exactly what an
+#: operator needs; the same field in a response tells an unauthenticated caller
+#: where repositories live on disk and how the host is laid out. The log keeps
+#: everything, the response keeps what a client can act on.
+WITHHELD_CONTEXT_KEYS: Final[frozenset[str]] = frozenset({"root", "path", "target", "database"})
+
+
+def public_context(context: Mapping[str, object]) -> dict[str, object]:
+    """Return ``context`` with server-side location details removed."""
+    return {key: value for key, value in context.items() if key not in WITHHELD_CONTEXT_KEYS}
+
+
 def error_response(
-    status_code: int, code: str, message: str, context: dict[str, object] | None = None
+    status_code: int, code: str, message: str, context: Mapping[str, object] | None = None
 ) -> JSONResponse:
     """Return the one body shape every failure uses."""
-    body = ErrorOut(error=ErrorBody(code=code, message=message, context=context or {}))
+    safe = public_context(context) if context else {}
+    body = ErrorOut(error=ErrorBody(code=code, message=message, context=safe))
     return JSONResponse(status_code=status_code, content=body.model_dump(mode="json"))
 
 

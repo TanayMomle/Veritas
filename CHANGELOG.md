@@ -38,12 +38,59 @@ snapshots regenerate byte for byte.
   after the first workload had already run. `--sizes` and the run counts are now
   validated by argparse, so a typo is a usage error before any work starts.
 
+### Security
+
+Findings from a review of 1.0.0. None permitted code execution, authentication
+bypass or data exfiltration in the default configuration; the merge gate was
+never bypassable, because a check run's conclusion is read from the report and
+never from comments.
+
+- **A pull-request author could suppress a finding's inline comment.** The
+  fingerprint marker Veritas recognises its own comments by is computable from
+  text the author wrote, so posting one made the finding look already reported —
+  and a marker on a human's comment let Veritas edit it. Ownership can now
+  require the author to match `PullRequestPublisher.identity`; the marker
+  pattern is bounded to the exact digest length. The residual when `identity` is
+  unset is [debt 53](docs/progress.md#53-comment-ownership-needs-an-identity-to-be-configured--the-phase-that-wires-the-workflow).
+- **`VERITAS_MAX_FILE_BYTES` could not prevent the memory exhaustion it
+  documents**, because the ceiling was checked against a file already read into
+  memory. `SourceProvider.size` now refuses an oversized file unread wherever
+  the source can answer from metadata.
+- **API credentials survived cross-host redirects.** `urllib` carries every
+  header but two to a redirect target; both HTTP transports now refuse
+  redirects instead of following them.
+- **Plain `http` was accepted for any provider host**, sending the prompt and
+  the key in clear text. It is now restricted to loopback, which is the
+  local-Ollama case it existed for.
+- **Repository paths could contain control characters**, which are rendered
+  verbatim into a terminal and are the separator the finding fingerprint is
+  built with. They are rejected, and the file is reported as unanalysable.
+- **The directory walk was recursive**, so nesting could end an analysis with a
+  `RecursionError`. It is iterative; traversal order is unchanged.
+- **API error responses disclosed server filesystem paths.** Location keys are
+  withheld from the response; the log still gets the whole context.
+- **A new SQLite database inherited the process umask.** It is created `0600`;
+  an existing file is left as the operator set it.
+- **The benchmark workflow interpolated dispatch inputs into a shell command.**
+  They travel through the environment instead.
+
+Deliberately not fixed, with the reasoning recorded: webhook replay
+([55](docs/progress.md#55-webhook-deliveries-are-not-replay-protected--outside-the-current-threat-model)),
+hardlink traversal
+([56](docs/progress.md#56-a-hardlink-can-reach-outside-the-repository--outside-the-current-threat-model)),
+and API rate limiting
+([57](docs/progress.md#57-the-api-has-no-rate-limit-and-no-request-size-limit--the-deployments-job-not-enforced)).
+
 ### Added
 
 - Pull request and issue templates, including a false-positive report form —
   the report [CONTRIBUTING.md](CONTRIBUTING.md) says is triaged ahead of feature
   work.
+- `tests/test_security.py`: a regression test per confirmed finding, each
+  performing the attack rather than asserting the fix is present.
 - Test coverage for the benchmark command line, which previously had none.
+- `.claude/` and `.env.*` are ignored, so local tool state and environment files
+  cannot be committed by a repository-wide `git add`.
 
 ## [1.0.0] - 2026-08-07
 

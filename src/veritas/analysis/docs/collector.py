@@ -22,7 +22,7 @@ from dataclasses import dataclass, field
 from pathlib import PurePosixPath
 from types import MappingProxyType
 
-from veritas.analysis.diagnostics import Diagnostic, DiagnosticCode
+from veritas.analysis.diagnostics import Diagnostic, DiagnosticCode, oversized_reason
 from veritas.analysis.docs.sources import DocumentSource, ExtractedDocument
 from veritas.core.models.analysis import AnalysisStats
 from veritas.core.models.documents import Document
@@ -120,6 +120,11 @@ class DocumentCollector:
         accumulated: _Accumulation,
     ) -> None:
         """Read one file, recording a diagnostic instead of raising."""
+        refusal = oversized_reason(provider, path, revision, self.max_file_bytes)
+        if refusal is not None:
+            accumulated.skip(DiagnosticCode.FILE_TOO_LARGE, path, refusal)
+            return
+
         try:
             text = provider.read_text(path, revision)
         except SourceUnavailableError as error:

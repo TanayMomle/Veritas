@@ -16,11 +16,39 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import StrEnum
+from pathlib import PurePosixPath
 
 from veritas.core.models.location import SourceLocation
-from veritas.shared.errors import DomainValidationError
+from veritas.core.ports.source import SourceProvider
+from veritas.shared.errors import DomainValidationError, SourceUnavailableError
 
-__all__ = ["Diagnostic", "DiagnosticCode"]
+__all__ = ["Diagnostic", "DiagnosticCode", "oversized_reason"]
+
+
+def oversized_reason(
+    provider: SourceProvider, path: PurePosixPath, revision: str, ceiling: int
+) -> str | None:
+    """Return why ``path`` exceeds ``ceiling``, or ``None`` to go ahead and read it.
+
+    Asked *before* the file is read. The ceiling exists so that a repository
+    cannot exhaust memory, and a ceiling checked against the length of something
+    already in memory cannot do that: a four-gigabyte file is four gigabytes
+    resident by the time it is measured. Where a provider can answer from
+    metadata - a ``stat`` on a working tree - the file is refused unread.
+
+    A provider that answers ``None`` has not failed; it has said the size is not
+    known without reading, and the caller falls back to checking what it read,
+    which is where the ceiling was enforced before this existed.
+    """
+    try:
+        declared = provider.size(path, revision)
+    except SourceUnavailableError:
+        # Unreadable for a reason the read itself will report properly, with the
+        # provider's own message. Not this function's business to pre-empt.
+        return None
+    if declared is None or declared <= ceiling:
+        return None
+    return f"The file is {declared} bytes, above the {ceiling} byte ceiling"
 
 
 class DiagnosticCode(StrEnum):
