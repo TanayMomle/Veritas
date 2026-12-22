@@ -11,15 +11,56 @@
 
 ---
 
-Veritas does not check whether documentation **exists**.
-It verifies whether documentation is **still true**.
+**Veritas finds documentation that no longer matches the code.** It reads a Python
+project's docstrings and Markdown, compares each checkable statement with the real
+source, and reports the ones that are wrong, with the file and line on both sides.
 
-Linters tell you a function has no docstring. Veritas tells you the docstring is
-lying — that the README example calls a parameter that was renamed four commits
-ago, that the documented default is `30` while the code says `60`, that the
-endpoint in your API guide no longer exists.
+## Results on real projects
 
-It runs on a pull request, before the stale documentation ships.
+In December 2026, Veritas was run on 24 popular Python projects. It found **42 confirmed documentation
+mistakes** in six of them: Rich, SQLAlchemy, LangGraph, smolagents, Celery and pytest.
+Three of the 42 crash if you follow the docs.
+
+| Project | The docs say | The code says |
+| --- | --- | --- |
+| Rich | `Traceback(locals_overflow=...)` | The parameter is misspelled `locals_overlow`, so the documented call **crashes** |
+| SQLAlchemy | `column(...)` takes `type` | It takes `type_`, so `column("x", type=...)` **crashes** |
+| SQLAlchemy | `insert(...)` takes `inline` | There is no such parameter, so `insert(table, inline=True)` **crashes** |
+| Celery | `sig` defaults to `'TERM'` | It defaults to `'SIGTERM'` |
+
+![A Veritas finding on Rich: the documented parameter locals_overflow does not exist](docs/images/finding.png)
+
+**[See all 42, with file, line and commit](docs/real-world-findings.md)**
+
+**Accuracy, stated plainly.** Those 42 came out of 784 flags, so most flags in this
+test were false alarms. One cause explains 567 of them: Veritas read a value in a usage
+example as if it were a documented default. The comparison with the code is exact; the
+weak part is understanding what the documentation meant.
+
+## Try it
+
+```bash
+pip install "veritas[parsing] @ git+https://github.com/TanayMomle/Veritas.git@v1.0.0"
+git clone --depth 1 https://github.com/Textualize/rich
+cd rich
+veritas analyze --include rich/syntax.py .
+```
+
+```
+rich/syntax.py:332  V003-default-mismatch  Parameter dedent of rich.syntax.Syntax.from_path defaults to False, not True.
+  documented: True
+  actual:     False  rich/syntax.py:307-367
+```
+
+Needs Python 3.12 or newer. The result changes once Rich corrects that line.
+
+**Built with:** Python, Tree-sitter, FastAPI, SQLite, React, TypeScript, GitHub Actions.
+`mypy --strict` on all Python code outside test fixtures, and more than 2,500 automated tests.
+
+## What it does on a pull request
+
+On a pull request Veritas can compare two versions, so it also names the edit that made
+the sentence false:
 
 ```
 README.md:42  V001-signature-mismatch  Parameter timeout of mypkg.client.Client.fetch was renamed to timeout_s.
@@ -28,14 +69,9 @@ README.md:42  V001-signature-mismatch  Parameter timeout of mypkg.client.Client.
   because:    parameter_renamed: mypkg.client.Client.fetch.timeout (timeout -> timeout_s)
 ```
 
-That output is the whole product thesis. Every field is derived from an abstract
-syntax tree, so every field can be defended.
-
-The `because:` line names the edit that made the sentence false, and it needs two
-revisions to compare. On a pull request it has them, and the same four fields
-arrive as a review comment. `veritas analyze` reads a working tree, which is one
-revision — so on the command line it still proves the contradiction and omits the
-cause ([debt 17](docs/progress.md#17-the-cli-cannot-compare-two-revisions--partly-closed-in-phase-5)).
+`veritas analyze` reads a working tree, which is one version. On the command line it
+still reports the contradiction but leaves out the `because:` line
+([debt 17](docs/progress.md#17-the-cli-cannot-compare-two-revisions--partly-closed-in-phase-5)).
 
 ## How it works
 
@@ -54,7 +90,8 @@ between a tool you can leave switched on and a bot your team mutes in a week —
 false positive on a pull request costs more trust than a missed finding ever
 recovers.
 
-**Precision is the product.** See
+**Precision is the goal**, and the [results above](#results-on-real-projects) show how
+far it still has to go. See
 [ADR 0001](docs/adr/0001-deterministic-verification.md).
 
 ### What Veritas can prove
@@ -141,7 +178,7 @@ Further reading: [architecture overview](docs/architecture/overview.md) ·
 Requires Python 3.12 or newer. Veritas is not on PyPI; install from a tag:
 
 ```bash
-pip install "veritas[parsing] @ git+https://github.com/veritas-dev/veritas@v1.0.0"
+pip install "veritas[parsing] @ git+https://github.com/TanayMomle/Veritas.git@v1.0.0"
 ```
 
 From a checkout, for development:
@@ -187,7 +224,7 @@ that need one — a deleted symbol, a broken example — abstain rather than gue
 ([ADR 0006](docs/adr/0006-verification-evidence-and-abstention.md)).
 
 ```
-veritas 0.1.0  demo@WORKTREE
+veritas 1.0.0  demo@WORKTREE
 
 Repository
   files scanned             1
@@ -302,6 +339,8 @@ credential is injected, which is what a GitHub Actions job already has
 ([ADR 0008](docs/adr/0008-github-workflow-integration.md)).
 
 ## In a browser
+
+![The dashboard's summary of one scan of Rich](docs/images/analysis.png)
 
 The analysis explorer reads stored analyses. It is an inspection tool: there is
 nothing to configure in it, nothing to assign, and no way to change a finding.
