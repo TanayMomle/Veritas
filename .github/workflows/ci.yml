@@ -55,7 +55,10 @@ jobs:
         # before it becomes a support commitment.
         python-version: ["3.12", "3.13"]
     steps:
+      # Full history: the changelog tests read a real commit range.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
