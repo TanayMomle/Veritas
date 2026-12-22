@@ -11,7 +11,7 @@ of the same file cannot produce two different findings.
 
 from __future__ import annotations
 
-from pathlib import Path, PurePath, PurePosixPath
+from pathlib import Path, PurePath, PurePosixPath, PureWindowsPath
 
 from veritas.shared.errors import DomainValidationError
 
@@ -49,7 +49,7 @@ def normalize_repo_path(path: str | PurePath) -> PurePosixPath:
         )
 
     candidate = PurePosixPath(raw)
-    if candidate.is_absolute() or PurePath(str(path)).drive:
+    if candidate.is_absolute() or PureWindowsPath(str(path)).drive:
         raise DomainValidationError("Repository path must be relative", path=str(path))
 
     parts = tuple(part for part in candidate.parts if part not in {"", "."})

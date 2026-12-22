@@ -112,7 +112,7 @@ class TestListFiles:
             provider.list_files("--upload-pack=evil")
 
     def test_a_path_with_a_newline_cannot_forge_a_second_entry(self, tmp_path: Path):
-        """``-z`` exists for this; a line-based parser would see two files."""
+        """A line-based parser would see two files; the name is dropped instead."""
         root = init(tmp_path / "repo")
         awkward = "odd\nname.py"
         try:
@@ -121,7 +121,7 @@ class TestListFiles:
             pytest.skip("this filesystem does not allow a newline in a filename")
         commit(root, {})
         with GitSourceProvider(root) as provider:
-            assert provider.list_files("HEAD") == (PurePosixPath(awkward),)
+            assert provider.list_files("HEAD") == ()
 
 
 class TestReadText:
